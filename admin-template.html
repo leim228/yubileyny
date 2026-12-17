@@ -4,7 +4,7 @@
 <head>
 <script>
 (function () {
-  var BUILD_VERSION = 'v12';
+  var BUILD_VERSION = 'v13';
   try {
     if (location.search.indexOf('v=' + BUILD_VERSION) === -1) {
       if (location.search) {
@@ -531,6 +531,31 @@ body.auth-locked{overflow:hidden}
 
   <!-- БОТ И УВЕДОМЛЕНИЯ -->
   <section id="pane-bot" class="pane" aria-label="Бот и уведомления" hidden>
+    <div class="bot-grid">
+      <div class="bot-card">
+        <h3>Push-уведомления в браузере (без регистрации)</h3>
+        <p class="hint">Быстрый канал без ВК-сообщества, Telegram и сервера: при каждой новой заявке с сайта (бронь стола, баня, заказ в ресторане, доставка) приходит push на устройство, где открыта эта ссылка. Работает через бесплатный сервис ntfy — регистрация не нужна.</p>
+        <label class="bot-field">Ссылка для подключения на устройстве
+          <input id="push-link" type="text" readonly autocomplete="off">
+        </label>
+        <div class="board-actions" style="margin-top:12px">
+          <button type="button" class="btn" id="push-copy">Скопировать ссылку</button>
+          <a class="btn btn-ghost" id="push-open" href="#" target="_blank" rel="noopener">Открыть ссылку</a>
+          <button type="button" class="btn btn-ghost" id="push-test">Отправить тестовое уведомление</button>
+        </div>
+        <p class="hint" id="push-status"></p>
+      </div>
+      <div class="bot-card">
+        <h3>Как подключить push</h3>
+        <ol class="bot-steps">
+          <li>Откройте ссылку слева на телефоне или компьютере, где нужны уведомления.</li>
+          <li>На странице ntfy нажмите кнопку включения уведомлений и разрешите их в браузере.</li>
+          <li>На iPhone/iPad веб-пуши работают после добавления страницы на экран «Домой» (или установите приложение ntfy и подпишитесь на эту тему).</li>
+          <li>Нажмите «Отправить тестовое уведомление» — push должен прийти на устройство.</li>
+        </ol>
+        <p class="hint">Ссылка содержит секретный адрес канала — не публикуйте её. Сервер ntfy.envs.net — бесплатный общедоступный; если он недоступен, можно заменить адрес сервера в коде на ntfy.adminforge.de.</p>
+      </div>
+    </div>
     <div class="bot-grid">
       <div class="bot-card">
         <h3>Telegram-бот уведомлений</h3>
@@ -2078,6 +2103,48 @@ if ($('dlv-list')) {
   }
 
   /* ---------- бот и уведомления ---------- */
+  var PUSH_SERVER = 'https://ntfy.envs.net';
+  var PUSH_TOPIC = 'yubileyny-zakazy-6e102db3861c';
+  var PUSH_URL = PUSH_SERVER + '/' + PUSH_TOPIC;
+  function initPushPanel() {
+    var linkEl = $('push-link');
+    if (linkEl) linkEl.value = PUSH_URL;
+    var openEl = $('push-open');
+    if (openEl) openEl.href = PUSH_URL;
+    var copyEl = $('push-copy');
+    if (copyEl) copyEl.addEventListener('click', function () {
+      var done = function () {
+        if ($('push-status')) $('push-status').textContent = 'Ссылка скопирована — откройте её на устройстве для подключения push.';
+        toast('Ссылка скопирована');
+      };
+      var fallbackCopy = function () {
+        try { if (linkEl) { linkEl.focus(); linkEl.select(); document.execCommand('copy'); done(); } } catch (e) {}
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(PUSH_URL).then(done).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    });
+    var testEl = $('push-test');
+    if (testEl) testEl.addEventListener('click', function () {
+      var u = PUSH_SERVER + '/' + encodeURIComponent(PUSH_TOPIC) + '/publish?title=' + encodeURIComponent('Проверка push-уведомлений')
+        + '&message=' + encodeURIComponent('Если вы видите это уведомление — push-уведомления работают. Заявки с сайта будут приходить сюда.')
+        + '&priority=4&tags=bell';
+      if ($('push-status')) $('push-status').textContent = 'Отправляю тестовое уведомление…';
+      fetch(u, { method: 'GET' }).then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (j) { return { ok: r.ok, status: r.status, body: j }; });
+      }).then(function (res) {
+        var ok = res.ok && res.body && res.body.id;
+        if ($('push-status')) $('push-status').textContent = ok ? 'Тестовое push-уведомление отправлено — проверьте устройство, где включён push.' : ('Не удалось отправить: ' + ((res.body && (res.body.error || res.body.code)) || ('HTTP ' + res.status)));
+        toast(ok ? 'Тестовое push отправлено' : 'Ошибка отправки push');
+      }).catch(function () {
+        if ($('push-status')) $('push-status').textContent = 'Не удалось связаться с сервером уведомлений. Проверьте интернет.';
+        toast('Ошибка связи с сервером push');
+      });
+    });
+  }
+  initPushPanel();
   var BOTKEY = 'yubileyny_bot_v1';
   var MAXBOTKEY = 'yubileyny_maxbot_v1';
   var BOTLOG = 'yubileyny_bot_log_v1';

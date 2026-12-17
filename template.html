@@ -3226,7 +3226,24 @@ footer .note-hand{color:#d9c6a8}
       localStorage.setItem(BOT_LOG_KEY, JSON.stringify(list));
     } catch (e) {}
   }
+  /* push-уведомления администратору через ntfy: без регистрации, сообществ и сервера */
+  var PUSH_SERVER = 'https://ntfy.envs.net';
+  var PUSH_TOPIC = 'yubileyny-zakazy-6e102db3861c';
+  var PUSH_CLICK = 'https://leim228.github.io/yubileyny/admin.html';
+  function pushNotify(kind, text) {
+    try {
+      var msg = String(text || '');
+      if (msg.length > 350) msg = msg.slice(0, 347) + '…';
+      var u = PUSH_SERVER + '/' + encodeURIComponent(PUSH_TOPIC) + '/publish'
+        + '?title=' + encodeURIComponent(String(kind || 'Новая заявка'))
+        + '&message=' + encodeURIComponent(msg)
+        + '&priority=4&tags=bell'
+        + '&click=' + encodeURIComponent(PUSH_CLICK);
+      fetch(u, { method: 'GET' }).catch(function () {});
+    } catch (e) {}
+  }
   function notifyAdmin(kind, text) {
+    pushNotify(kind, text);
     var cfg = loadBotCfg();
     var maxCfg = loadMaxCfg();
     var tgReal = cfg.mode === 'telegram' && cfg.token && cfg.chatId;
