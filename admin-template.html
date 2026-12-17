@@ -4,7 +4,7 @@
 <head>
 <script>
 (function () {
-  var BUILD_VERSION = 'v8';
+  var BUILD_VERSION = 'v9';
   try {
     if (location.search.indexOf('v=' + BUILD_VERSION) === -1) {
       if (location.search) {
@@ -398,7 +398,8 @@ body.auth-locked{overflow:hidden}
   <div class="wrap tabs" role="tablist" aria-label="Разделы админ-панели">
     <button type="button" class="tab on" role="tab" aria-selected="true" data-tab="orders">Табло заказов <em id="tab-orders-count">0</em></button>
     <button type="button" class="tab" role="tab" aria-selected="false" data-tab="bookings">Брони <em id="tab-bookings-count">0</em></button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="delivery">Доставка и баня <em id="tab-delivery-count">0</em></button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="delivery">Доставка <em id="tab-delivery-count">0</em></button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="banya">Баня <em id="tab-banya-count">0</em></button>
     <button type="button" class="tab" role="tab" aria-selected="false" data-tab="prices">Регуляторы цены</button>
     <button type="button" class="tab" role="tab" aria-selected="false" data-tab="hits">Хит недели</button>
     <button type="button" class="tab" role="tab" aria-selected="false" data-tab="bot">Бот и уведомления</button>
@@ -464,23 +465,33 @@ body.auth-locked{overflow:hidden}
     <div class="book-list" id="bk-list"></div>
   </section>
 
-  <!-- ДОСТАВКА И БАНЯ -->
-  <section id="pane-delivery" class="pane" aria-label="Доставка и баня" hidden>
+<!-- ДОСТАВКА -->
+  <section id="pane-delivery" class="pane" aria-label="Доставка" hidden>
     <div class="stats">
-<div class="stat"><b id="dlv-total">0</b><span>заявок на доставку</span></div>
+      <div class="stat"><b id="dlv-total">0</b><span>заявок на доставку</span></div>
       <div class="stat"><b id="dlv-new-count">0</b><span>новых</span></div>
       <div class="stat"><b id="dlv-sum">0 ₽</b><span>сумма по корзинам</span></div>
       <div class="stat"><b id="dlv-free">0</b><span>с бесплатной доставкой (≥ 3000 ₽)</span></div>
-      <div class="stat"><b id="bnya-total">0</b><span>заявок на баню</span></div>
     </div>
     <div class="board-bar">
-      <p class="hint">Заказы доставки с сайта (приходят из общего журнала), статусы подтверждаются здесь. Заявки на баню приходят через форму брони (в пожеланиях будет «Хочу баню…»).</p>
+      <p class="hint">Заказы доставки с сайта (приходят из общего журнала). Блюда из заказа автоматически появляются на «Табло заказов», здесь заявка подтверждается/отменяется.</p>
       <div class="board-actions">
         <button type="button" class="btn btn-ghost" id="btn-export-delivery">Скачать доставку CSV</button>
       </div>
     </div>
     <div class="book-list" id="dlv-list"></div>
-    <h3 class="bot-log-title" style="margin-top:22px">Заявки на баню <small style="font-size:15px;font-family:'Neucha',cursive;color:var(--ink-soft)">— приходят через форму брони</small></h3>
+  </section>
+
+  <!-- БАНЯ -->
+  <section id="pane-banya" class="pane" aria-label="Баня" hidden>
+    <div class="stats">
+      <div class="stat"><b id="bnya-total">0</b><span>заявок на баню</span></div>
+      <div class="stat"><b id="bnya-new-count">0</b><span>новых</span></div>
+    </div>
+    <div class="board-bar">
+      <p class="hint">Заявки на баню: бронь «Хочу баню…» из формы брони и баня, добавленная к заказу доставки на сайте.</p>
+      <div class="board-actions"></div>
+    </div>
     <div class="book-list" id="banya-list"></div>
   </section>
 
@@ -709,6 +720,7 @@ function inboxMerge(p) {
             id: String(d.id), number: String(d.number || ''), createdAt: Number(d.createdAt) || Date.now(),
             name: String(d.name || ''), phone: String(d.phone || ''), address: String(d.address || ''),
             order: String(d.order || ''), cart: String(d.cart || ''), total: Number(d.total) || 0,
+            banyaHours: Number(d.banyaHours) || 0,
             status: (d.status === 'confirmed' || d.status === 'cancelled') ? d.status : 'new'
           });
           changed = true;
@@ -724,6 +736,8 @@ function inboxMerge(p) {
           orders.push({
             id: String(d.id),
             no: Number(d.no) || 0,
+            number: d.number ? String(d.number) : '',
+            deliveryId: d.deliveryId ? String(d.deliveryId) : '',
             status: (['new', 'cooking', 'ready', 'served', 'cancelled'].indexOf(d.status) !== -1) ? d.status : 'new',
             zone: String(d.zone || 'Зал'),
             place: String(d.place || ''),
@@ -938,10 +952,11 @@ function saveOrders() {
     var itemsHtml = o.items.map(function (it) {
       return '<li><span><span class="qty">' + it.qty + ' ×</span>' + esc(it.name) + '</span><span class="sum">' + fmt(it.price * it.qty) + ' ₽</span></li>';
     }).join('');
-    var zone = esc(o.zone + (o.place ? ' · ' + o.place : ''));
+var zone = esc(o.zone + (o.place ? ' · ' + o.place : ''));
+    var numLabel = (o.no && o.no > 0) ? ('#' + o.no) : (o.number ? ('#' + esc(o.number)) : 'сайт');
     var nextLabel = o.status === 'new' ? 'Начать готовить' : (o.status === 'cooking' ? 'Готов к выдаче' : 'Выдан гостю');
     return '<article class="order" data-no="' + o.no + '" data-status="' + o.status + '" data-created="' + o.createdAt + '">'
-      + '<div class="order-head"><div><div class="order-num">#' + o.no + '</div><div class="order-zone">' + zone + '</div></div>'
+      + '<div class="order-head"><div><div class="order-num">' + numLabel + '</div><div class="order-zone">' + zone + '</div></div>'
       + '<div class="order-timer">⏱ <span class="timer">' + fmtElapsed(Date.now() - o.createdAt) + '</span></div></div>'
       + '<ul class="order-items">' + itemsHtml + '</ul>'
       + (o.comment ? '<p class="order-note">✎ ' + esc(o.comment) + '</p>' : '')
@@ -1435,24 +1450,75 @@ var totalSum = 0, free = 0, dlvNew = 0;
     if ($('dlv-new-count')) $('dlv-new-count').textContent = dlvNew;
     if ($('dlv-sum')) $('dlv-sum').textContent = fmt(totalSum) + ' ₽';
     if ($('dlv-free')) $('dlv-free').textContent = free;
-    if ($('tab-delivery-count')) $('tab-delivery-count').textContent = dlvNew;
+if ($('tab-delivery-count')) $('tab-delivery-count').textContent = dlvNew;
     host.innerHTML = deliveries.length ? deliveries.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).map(deliveryCard).join('')
       : '<p class="empty">Заявок на доставку пока нет. Они появятся здесь, когда гость оформит доставку на сайте (в этом браузере).</p>';
+  }
+  function banyaCard(d) {
+    var digits = phoneDigits(d.phone);
+    var contact = '';
+    if (digits) {
+      contact = '<div class="bk-contact"><a href="tel:+' + escAttr(digits) + '">' + esc(d.phone) + '</a>'
+        + '<a href="https://wa.me/' + digits + '" target="_blank" rel="noopener">WhatsApp ↗</a></div>';
+    }
+    var dsc = d.desc ? '<p class="bk-note">✎ ' + esc(d.desc) + '</p>' : '';
+    var meta = '';
+    if (d.hours) meta += '<li><b>Часы</b><span>' + d.hours + ' ч' + (d.hours >= 5 ? ' · 5-й час бесплатно' : '') + '</span></li>';
+    if (d.total) meta += '<li><b>Сумма</b><span>' + fmt(d.total) + ' ₽</span></li>';
+    if (d.when) meta += '<li><b>Когда</b><span>' + esc(d.when) + '</span></li>';
+    var stLabel = d.status === 'confirmed' ? 'подтверждена' : (d.status === 'cancelled' ? 'отменена' : 'новая');
+    var stClass = d.status === 'confirmed' ? 'st-confirmed' : (d.status === 'cancelled' ? 'st-cancelled' : 'st-new');
+    var actions = '<div class="bk-actions">';
+    if (d.status === 'new') {
+      actions += '<button type="button" class="btn sm" data-bact="confirm">Подтвердить</button>'
+        + '<button type="button" class="btn btn-ghost sm" data-bact="cancel">Отменить</button>';
+    } else if (d.status === 'confirmed') {
+      actions += '<button type="button" class="btn btn-ghost sm" data-bact="reopen">В новые</button>'
+        + '<button type="button" class="btn btn-ghost sm" data-bact="cancel">Отменить</button>';
+    } else {
+      actions += '<button type="button" class="btn btn-ghost sm" data-bact="reopen">В новые</button>';
+    }
+    actions += '<button type="button" class="btn btn-ghost sm" data-bact="del">Удалить</button></div>';
+    return '<article class="bk ' + stClass + '" data-banyaid="' + escAttr(d.id) + '" data-source="' + escAttr(d.source || '') + '">'
+      + '<div class="bk-head"><div class="bk-name">' + esc(d.name || 'Без имени') + (d.number ? ' <span class="bk-num">№ ' + esc(d.number) + '</span>' : '') + '</div><span class="bk-badge">' + stLabel + ' · баня</span></div>'
+      + '<div class="bk-when"><span>🕒 ' + esc(fmtCreated(d.createdAt)) + '</span></div>'
+      + (meta ? '<ul class="bk-meta">' + meta + '</ul>' : '')
+      + dsc
+      + contact
+      + actions
+      + '</article>';
+  }
+  function renderBanya() {
+    var items = [];
     loadBookings();
-    var banya = bookings.filter(function (b) { return /баню|бани|баня/i.test(b.note || ''); });
-    if ($('bnya-total')) $('bnya-total').textContent = banya.length;
+    bookings.forEach(function (b) {
+      if (/баню|бани|баня/i.test(b.note || '')) {
+        items.push({
+          id: 'banya-bk-' + b.id, source: 'booking', sourceId: b.id,
+          name: b.name, phone: b.phone, number: b.number, createdAt: b.createdAt,
+          status: b.status, desc: b.note, hours: '', total: '', when: (b.date ? fmtBookDate(b.date) : '') + (b.time ? ', ' + b.time : '')
+        });
+      }
+    });
+    loadDeliveries();
+    deliveries.forEach(function (d) {
+      if (d.banyaHours > 0) {
+        items.push({
+          id: 'banya-dlv-' + d.id, source: 'delivery', sourceId: d.id,
+          name: d.name, phone: d.phone, number: d.number, createdAt: d.createdAt,
+          status: d.status, desc: d.order || '', hours: d.banyaHours,
+          total: 1200 * (d.banyaHours >= 5 ? d.banyaHours - 1 : d.banyaHours), when: ''
+        });
+      }
+    });
+    if ($('bnya-total')) $('bnya-total').textContent = items.length;
+    var bNew = items.filter(function (x) { return (x.status || 'new') === 'new'; }).length;
+    if ($('bnya-new-count')) $('bnya-new-count').textContent = bNew;
+    if ($('tab-banya-count')) $('tab-banya-count').textContent = bNew;
     var bh = $('banya-list');
     if (bh) {
-      bh.innerHTML = banya.length ? banya.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).map(function (b) {
-        var digits = phoneDigits(b.phone);
-        var wa = digits ? '<a href="https://wa.me/' + digits + '?text=' + encodeURIComponent(bookingGuestWaText(b, b.status === 'confirmed')) + '" target="_blank" rel="noopener">WhatsApp ↗</a>' : '';
-        return '<article class="bk st-' + b.status + '">'
-          + '<div class="bk-head"><div class="bk-name">' + esc(b.name || 'Без имени') + (b.number ? ' <span class="bk-num">№ ' + esc(b.number) + '</span>' : '') + '</div><span class="bk-badge">' + (b.status === 'confirmed' ? 'подтверждена' : b.status === 'cancelled' ? 'отменена' : 'новая') + '</span></div>'
-          + '<div class="bk-when"><span>🕒 ' + esc(fmtCreated(b.createdAt)) + '</span>' + (b.phone ? '<span>📞 ' + esc(b.phone) + '</span>' : '') + '</div>'
-          + '<p class="bk-note">✎ ' + esc(b.note || '') + '</p>'
-          + '<div class="bk-contact">' + (digits ? '<a href="tel:+' + escAttr(digits) + '">' + esc(b.phone) + '</a>' : '') + wa + '</div>'
-          + '</article>';
-      }).join('') : '<p class="empty">Заявок на баню пока нет. Они приходят через форму брони (пожелание «Хочу баню…»).</p>';
+      bh.innerHTML = items.length ? items.sort(function (a, b) { return b.createdAt - a.createdAt; }).map(banyaCard).join('')
+        : '<p class="empty">Заявок на баню пока нет. Они приходят через форму брони (пожелание «Хочу баню…») или как дополнение к заказу доставки.</p>';
     }
   }
 if ($('dlv-list')) {
@@ -1504,6 +1570,70 @@ if ($('dlv-list')) {
         try { inboxPush({ kind: 'delivery', data: { id: d.id, status: 'new' } }); } catch (err) {}
         renderDelivery();
         toast('Доставка возвращена в новые');
+      }
+    });
+  }
+  if ($('banya-list')) {
+    $('banya-list').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('button[data-bact]') : null;
+      if (!btn) return;
+      var card = btn.closest('.bk');
+      if (!card) return;
+      var bid = card.getAttribute('data-banyaid');
+      var src = card.getAttribute('data-source');
+      var act = btn.getAttribute('data-bact');
+      if (act === 'del') {
+        if (!window.confirm('Удалить заявку на баню?')) return;
+        if (src === 'booking') {
+          var bid2 = String(bid).replace(/^banya-bk-/, '');
+          bookings = bookings.filter(function (x) { return x.id !== bid2; });
+          saveBookings();
+        } else if (src === 'delivery') {
+          var did2 = String(bid).replace(/^banya-dlv-/, '');
+          loadDeliveries();
+          deliveries = deliveries.filter(function (x) { return x.id !== did2; });
+          lsSet(DKEY, JSON.stringify(deliveries));
+        }
+        renderBanya();
+        toast('Заявка на баню удалена');
+        return;
+      }
+      var targetStatus = act === 'confirm' ? 'confirmed' : (act === 'cancel' ? 'cancelled' : 'new');
+      if (act === 'cancel') {
+        if (!window.confirm('Отменить заявку на баню?')) return;
+      }
+      var done = false;
+      if (src === 'booking') {
+        var bid3 = String(bid).replace(/^banya-bk-/, '');
+        var b = null;
+        for (var i = 0; i < bookings.length; i++) if (bookings[i].id === bid3) { b = bookings[i]; break; }
+        if (b) {
+          b.status = targetStatus;
+          saveBookings();
+          try { inboxPush({ kind: 'booking', data: { id: b.id, status: targetStatus } }); } catch (err) {}
+          done = true;
+        }
+      } else if (src === 'delivery') {
+        var did3 = String(bid).replace(/^banya-dlv-/, '');
+        var d = null;
+        for (var j = 0; j < deliveries.length; j++) if (deliveries[j].id === did3) { d = deliveries[j]; break; }
+        if (d) {
+          d.status = targetStatus;
+          lsSet(DKEY, JSON.stringify(deliveries));
+          try { inboxPush({ kind: 'delivery', data: { id: d.id, status: targetStatus } }); } catch (err) {}
+          done = true;
+        }
+      }
+      renderBanya();
+      if (act === 'confirm' && done) {
+        var nameEl = card.querySelector('.bk-name');
+        var nm = nameEl ? nameEl.textContent.replace(/\s*№.*$/, '').trim() : 'гость';
+        toast('Баня подтверждена');
+        window.open('https://wa.me/' + (phoneDigits(card.querySelector('.bk-contact a[href^="tel:"]') ? '7903' : '7903')) + '?text=' + encodeURIComponent('Здравствуйте, ' + (nm || 'гость') + '! Это ресторан «Юбилейный». Ваша бронь бани подтверждена.'), '_blank', 'noopener');
+      } else if (act === 'cancel') {
+        toast('Заявка на баню отменена');
+      } else if (act === 'reopen') {
+        toast('Заявка на баню возвращена в новые');
       }
     });
   }
@@ -2034,8 +2164,8 @@ if ($('dlv-list')) {
 
   /* ---------- вкладки ---------- */
   var tabs = document.querySelectorAll('.tab');
-  function switchTab(name) {
-    var st = (name === 'prices' || name === 'bookings' || name === 'delivery' || name === 'hits' || name === 'bot') ? name : 'orders';
+function switchTab(name) {
+    var st = (name === 'prices' || name === 'bookings' || name === 'delivery' || name === 'banya' || name === 'hits' || name === 'bot') ? name : 'orders';
     document.querySelectorAll('.pane').forEach(function (p) { p.hidden = p.id !== 'pane-' + st; });
     tabs.forEach(function (t) {
       var on = t.getAttribute('data-tab') === st;
@@ -2046,6 +2176,7 @@ if ($('dlv-list')) {
     if (st === 'prices') renderPrices();
     if (st === 'bookings') renderBookings();
     if (st === 'delivery') renderDelivery();
+    if (st === 'banya') renderBanya();
     if (st === 'hits') renderHitsEditor();
     if (st === 'bot') renderBot();
   }
@@ -2155,6 +2286,7 @@ function bootPanel() {
     loadBookings();
     renderBookings();
     renderDelivery();
+    renderBanya();
     loadHits();
     renderHitsEditor();
     renderBot();
@@ -2163,6 +2295,7 @@ function bootPanel() {
     if (/#prices/.test(location.hash)) switchTab('prices');
     else if (/#bookings/.test(location.hash)) switchTab('bookings');
     else if (/#delivery/.test(location.hash)) switchTab('delivery');
+    else if (/#banya/.test(location.hash)) switchTab('banya');
     else if (/#hits/.test(location.hash)) switchTab('hits');
     else if (/#bot/.test(location.hash)) switchTab('bot');
     setInterval(tick, 1000);

@@ -3741,6 +3741,29 @@ footer .note-hand{color:#d9c6a8}
         localStorage.setItem('yubileyny_delivery_v1', JSON.stringify(dList));
       } catch (err) {}
       try { inboxPush({ kind: 'delivery', data: rec }); } catch (e) {}
+      var odItems = [];
+      cartNames.forEach(function (nm) {
+        var q = cartQty[nm] || 0;
+        if (q > 0) odItems.push({ name: nm, qty: q, price: priceOf(nm) || BASE_PRICES[nm] || 0 });
+      });
+      var orderRec = {
+        id: 'o' + Date.now() + Math.floor(Math.random() * 100),
+        no: 0,
+        status: 'new',
+        zone: 'Доставка',
+        place: rec.address || '',
+        comment: (rec.name ? rec.name + ' · ' : '') + (rec.phone ? rec.phone : '') + (rec.order ? ' · ' + rec.order : ''),
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        servedAt: 0,
+        items: odItems,
+        total: dishesTotal(),
+        deliveryId: rec.id,
+        number: dNum
+      };
+      if (odItems.length) {
+        try { inboxPush({ kind: 'order', data: orderRec }); } catch (e) {}
+      }
       var dMsg = ['🔔 Заказ доставки — сайт «Юбилейный»', 'Номер заявки: № ' + dNum, 'Имя: ' + rec.name, 'Телефон: ' + rec.phone];
       if (rec.address) dMsg.push('Адрес: ' + rec.address);
       if (rec.order) dMsg.push('Что привезти: ' + rec.order);
