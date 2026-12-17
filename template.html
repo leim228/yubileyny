@@ -3333,7 +3333,27 @@ footer .note-hand{color:#d9c6a8}
     try {
       window.dispatchEvent(new CustomEvent('yubileyny:booking', { detail: b }));
     } catch (e) {}
+    try { inboxPush({ kind: 'booking', data: b }); } catch (e) {}
   }
+  var INBOX_ID = 'adf6706d-da40-4417-aeab-39f05a8ed37d';
+  function inboxPull() {
+    return fetch('https://textdb.dev/api/data/' + INBOX_ID, { mode: 'cors', credentials: 'omit' })
+      .then(function (r) { return r.text(); })
+      .then(function (t) { try { return JSON.parse(t); } catch (e) { return null; } })
+      .catch(function () { return null; });
+  }
+  function inboxAppend(rec) {
+    return inboxPull().then(function (cur) {
+      var list = [];
+      if (Array.isArray(cur)) list = cur;
+      else if (cur && Array.isArray(cur.inbox)) list = cur.inbox;
+      else if (cur && cur.kind && cur.data) list = [cur];
+      list.push(rec);
+      if (list.length >500) list = list.slice(list.length - 500);
+      return fetch('https://textdb.dev/api/data/' + INBOX_ID, { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(list) }).catch(function () {});
+    }).catch(function () {});
+  }
+  function inboxPush(rec) { inboxAppend(rec); }
   var form = document.getElementById('book-form');
   var done = document.getElementById('done');
   var waLink = document.getElementById('wa-link');
@@ -3722,6 +3742,7 @@ footer .note-hand{color:#d9c6a8}
         if (dList.length > 200) dList = dList.slice(0, 200);
         localStorage.setItem('yubileyny_delivery_v1', JSON.stringify(dList));
       } catch (err) {}
+      try { inboxPush({ kind: 'delivery', data: rec }); } catch (e) {}
       var dMsg = ['🔔 Заказ доставки — сайт «Юбилейный»', 'Номер заявки: № ' + dNum, 'Имя: ' + rec.name, 'Телефон: ' + rec.phone];
       if (rec.address) dMsg.push('Адрес: ' + rec.address);
       if (rec.order) dMsg.push('Что привезти: ' + rec.order);

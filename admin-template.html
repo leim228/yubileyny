@@ -652,9 +652,82 @@ body.auth-locked{overflow:hidden}
 (function () {
   'use strict';
 
-  /* ---------- хранилище ---------- */
-  var PKEY = 'yubileyny_prices_v1';
-  var OKEY = 'yubileyny_orders_v1';
+  /* ---------- общее хранилище заявок (textdb, кросс-устройство) ---------- */
+  var INBOX_ID = 'adf6706d-da40-4417-aeab-39f05a8ed37d';
+  function inboxPull() {
+    return fetch('https://textdb.dev/api/data/' + INBOX_ID, { mode: 'cors', credentials: 'omit' })
+      .then(function (r) { return r.text(); })
+      .then(function (t) { try { return JSON.parse(t); } catch (e) { return null; } })
+      .catch(function () { return null; });
+  }
+  function inboxAppend(rec) {
+    return inboxPull().then(function (cur) {
+      var list = [];
+      if (Array.isArray(cur)) list = cur;
+      else if (cur && Array.isArray(cur.inbox)) list = cur.inbox;
+      else if (cur && cur.kind && cur.data) list = [cur];
+      list.push(rec);
+      if (list.length >500) list = list.slice(list.length -500);
+      return fetch('https://textdb.dev/api/data/' + INBOX_ID, { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(list) }).catch(function () {});
+    }).catch(function () {});
+  }
+  function inboxPush(rec) { inboxAppend(rec).catch(function () {}); }
+  var inboxSeen = { bookings: {}, deliveries: {} };
+function inboxMerge(p) {
+    if (!p) return;
+    var list = [];
+    if (Array.isArray(p)) list = p;
+    else if (Array.isArray(p.inbox)) list = p.inbox;
+    else if (p.kind && p.data) list = [p];
+    else return;
+    var changed = false;
+    list.forEach(function (entry) {
+      if (!entry || !entry.kind || !entry.data) return;
+      var d = entry.data;
+      if (entry.kind === 'booking' && d.id) {
+        var exists = bookings.filter(function (x) { return x.id === d.id; })[0];
+        if (exists) {
+          if (d.status === 'confirmed' || d.status === 'cancelled' || d.status === 'new') { exists.status = d.status; changed = true; }
+        } else if (!inboxSeen.bookings[d.id]) {
+          inboxSeen.bookings[d.id] = true;
+          bookings.push({
+            id: String(d.id), number: String(d.number || ''), createdAt: Number(d.createdAt) || Date.now(),
+            name: String(d.name || ''), phone: String(d.phone || ''), date: String(d.date || ''),
+            time: String(d.time || ''), guests: String(d.guests == null ? '' : d.guests),
+            seat: String(d.seat || ''), occasion: String(d.occasion || ''), note: String(d.note || ''),
+            status: (d.status === 'confirmed' || d.status === 'cancelled') ? d.status : 'new'
+          });
+          changed = true;
+        }
+      } else if (entry.kind === 'delivery' && d.id && !inboxSeen.deliveries[d.id]) {
+        inboxSeen.deliveries[d.id] = true;
+        deliveries.push({
+          id: String(d.id), number: String(d.number || ''), createdAt: Number(d.createdAt) || Date.now(),
+          name: String(d.name || ''), phone: String(d.phone || ''), address: String(d.address || ''),
+          order: String(d.order || ''), cart: String(d.cart || ''), total: Number(d.total) || 0
+        });
+        changed = true;
+      }
+    });
+    if (changed) { saveBookings(); try { lsSet(DKEY, JSON.stringify(deliveries)); } catch (e) {} renderBookings(); renderDelivery(); }
+  }
+    });
+    if (changed) { saveBookings(); try { lsSet(DKEY, JSON.stringify(deliveries)); } catch (e) {} renderBookings(); renderDelivery(); }
+  }
+  function inboxBoot() {
+    inboxPull().then(function (p) {
+      if (!p) return;
+      var list = [];
+      if (Array.isArray(p)) list = p;
+      else if (Array.isArray(p.inbox)) list = p.inbox;
+      else if (p.kind && p.data) list = [p];
+      var i2 = { bookings: {}, deliveries: {} };
+      list.forEach(function (e) { if (e && e.kind && e.data && e.data.id) i2[e.kind + ':' + e.data.id] = true; });
+      inboxSeen = { bookings: {}, deliveries: {} };
+      Object.keys(i2).forEach(function (k) { if (k.indexOf('booking:') === 0) inboxSeen.bookings[k.slice(8)] = true; else if (k.indexOf('delivery:') === 0) inboxSeen.deliveries[k.slice(9)] = true; });
+    });
+    setInterval(function () { inboxPull().then(inboxMerge); }, 15000);
+  }
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -763,12 +836,23 @@ body.auth-locked{overflow:hidden}
   var orders = [];
   var orderSeq = 1027;
 
-  function seedOrders() {
-    var now = Date.now();
-    function it(name, qty) {
-      var d = DISH[name];
-      return { name: name, qty: qty, price: d ? d.base : 0 };
-    }
+function seedOrders() {
+    return { seq: 1, orders: [] };
+  }
+
+  function loadOrders() {
+    try {
+      var raw = JSON.parse(lsGet(OKEY) || 'null');
+      if (raw && Array.isArray(raw.orders) && typeof raw.seq === 'number') {
+        orders = raw.orders;
+        orderSeq = raw.seq;
+        return;
+      }
+    } catch (e) {}
+    orders = [];
+    orderSeq = 1;
+    saveOrders();
+  }
     function mk(no, status, zone, place, comment, createdAgoMin, updatedAgoMin, items) {
       var o = {
         no: no, status: status, zone: zone, place: place, comment: comment,
@@ -1087,6 +1171,7 @@ body.auth-locked{overflow:hidden}
       if (!window.confirm('Отменить бронь от ' + (b.name || 'гостя') + '?')) return;
       b.status = 'cancelled';
       saveBookings();
+      try { inboxPush({ kind: 'booking', data: { id: b.id, status: 'cancelled' } }); } catch (e) {}
       renderBookings();
       toast('Бронь отменена');
       return;
@@ -1094,6 +1179,7 @@ body.auth-locked{overflow:hidden}
     if (act === 'confirm') {
       b.status = 'confirmed';
       saveBookings();
+      try { inboxPush({ kind: 'booking', data: { id: b.id, status: 'confirmed' } }); } catch (e) {}
       renderBookings();
       var dg = phoneDigits(b.phone);
       if (dg) {
@@ -1108,6 +1194,7 @@ body.auth-locked{overflow:hidden}
     if (act === 'reopen') {
       b.status = 'new';
       saveBookings();
+      try { inboxPush({ kind: 'booking', data: { id: b.id, status: 'new' } }); } catch (e) {}
       renderBookings();
       toast('Заявка возвращена в новые');
     }
@@ -1142,13 +1229,12 @@ body.auth-locked{overflow:hidden}
   });
 
   $('btn-reset-orders').addEventListener('click', function () {
-    if (!window.confirm('Заменить текущие заказы демонстрационными?')) return;
-    var seed = seedOrders();
-    orders = seed.orders;
-    orderSeq = seed.seq;
+    if (!window.confirm('Удалить все заказы? Это действие нельзя отменить.')) return;
+    orders = [];
+    orderSeq = 1;
     saveOrders();
     renderOrders();
-    toast('Демо-заказы восстановлены');
+    toast('Заказы удалены');
   });
 
   /* ---------- модалка нового заказа ---------- */
@@ -2014,6 +2100,7 @@ body.auth-locked{overflow:hidden}
     document.body.classList.remove('auth-locked');
     if (loginScreen) loginScreen.hidden = true;
     bootPanel();
+    inboxBoot();
   }
   function showLogin() {
     if (loginScreen) loginScreen.hidden = false;
