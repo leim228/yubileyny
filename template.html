@@ -1374,31 +1374,46 @@ footer .note-hand{color:#d9c6a8}
 .pay-methods .cart-title{margin:0 0 8px}
 .pay-type{margin:0 0 4px}
 .pay-methods .cart-summary{margin:6px 0 0}
-.checkout-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:start}
-.checkout-side{padding:28px 26px 24px}
+.req{color:var(--wine);font-family:'Neucha',cursive}
+.checkout-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:26px;align-items:start}
+.checkout-grid .delivery-form{box-shadow:0 18px 34px -30px rgba(43,6,13,.85);border-top:3px solid var(--wine)}
+.checkout-side{position:sticky;top:14px;padding:24px 22px 20px;background:linear-gradient(180deg,#fffdf6,#f8eeda);border:2px solid rgba(199,154,63,.65)}
 .checkout-side h3{font-family:'Caveat',cursive;font-size:30px;line-height:1;margin:0 0 12px;color:var(--wine)}
 .checkout-side .tape{top:12px;right:14px;left:auto}
 .banya-plus{margin-top:22px;padding:28px 26px 24px}
 .banya-plus h3{font-family:'Caveat',cursive;font-size:32px;line-height:1;margin:0 0 10px;color:var(--wine)}
 .banya-plus .tape{top:12px;right:14px;left:auto}
+@media (max-width:860px){
+  .checkout-side{position:static}
+}
 @media (max-width:420px){
   .pay-type{flex-wrap:wrap}
   .pay-type .otype-btn{flex:1 1 30%;font-size:14px;padding:9px 6px}
 }
-/* мини-корзина доставки */
-.cart{margin:0 0 16px;padding:12px 14px;background:rgba(255,255,255,.55);border:1.5px solid rgba(199,154,63,.55);border-radius:10px}
+/* калькулятор заказа */
+.cart{margin:0 0 18px;padding:16px 16px 14px;background:linear-gradient(180deg,#fffdf8,#fbf4e4);border:2px solid rgba(199,154,63,.7);border-radius:14px 22px 12px 20px / 20px 12px 22px 14px;box-shadow:0 12px 24px -22px rgba(43,38,34,.9)}
+.cart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding-bottom:8px;border-bottom:1.5px dashed rgba(199,154,63,.5)}
 .cart-title{margin:0 0 8px;font-family:'Caveat',cursive;font-size:24px;line-height:1;color:var(--wine)}
-.cart-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px dashed rgba(43,38,34,.16);font-family:'Neucha',cursive;font-size:15px}
-.cart-row:first-child{border-top:none}
-.cart-name{flex:1;min-width:0}
-.cart-price{white-space:nowrap;color:var(--ink-soft);font-size:14px}
+.cart-head .cart-title{margin:0}
+.cart-count{font-family:'Neucha',cursive;font-size:13.5px;line-height:1;padding:4px 10px;border-radius:99px;background:var(--wine);color:#fbf1dc;white-space:nowrap}
+.cart-count:empty{display:none}
+.cart-items{display:flex;flex-direction:column;gap:2px}
+.cart-empty{margin:2px 0;font-family:'Neucha',cursive;font-size:15px;line-height:1.35;color:var(--ink-soft)}
+.cart-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed rgba(43,38,34,.16);font-family:'Neucha',cursive;font-size:15px}
+.cart-row:first-child{border-top:none;padding-top:2px}
+.cart-name{flex:1 1 auto;min-width:0}
+.cart-price{white-space:nowrap;color:var(--ink-soft);font-size:13px}
 .cart-qty{display:inline-flex;align-items:center;gap:6px;flex:none}
 .cart-qty b{min-width:16px;text-align:center;font-weight:400;color:var(--burgundy)}
-.cart-btn{width:26px;height:26px;border-radius:8px;border:1.5px solid rgba(122,27,40,.35);background:#fffaf0;color:var(--wine);font-size:17px;line-height:1;display:inline-grid;place-items:center;padding:0;cursor:pointer}
-.cart-btn:hover{background:var(--gold-pale)}
+.cart-line{flex:none;min-width:68px;text-align:right;font-family:'Caveat',cursive;font-size:23px;line-height:1;color:var(--wine);font-weight:700}
+.cart-btn{width:28px;height:28px;border-radius:9px;border:1.5px solid rgba(122,27,40,.35);background:#fffaf0;color:var(--wine);font-size:18px;line-height:1;display:inline-grid;place-items:center;padding:0;cursor:pointer;transition:background .15s ease,transform .15s ease}
+.cart-btn:hover{background:var(--gold-pale);transform:translateY(-1px)}
+.cart-total-line{display:none;align-items:baseline;justify-content:space-between;gap:12px;margin:10px 0 0;padding-top:10px;border-top:2px solid rgba(122,27,40,.35);font-family:'Caveat',cursive;font-size:28px;line-height:1;color:var(--burgundy)}
+.cart-total-line.on{display:flex}
+.cart-total-line b{font-size:34px;color:var(--wine)}
 .cart-summary{margin:8px 0 0;font-family:'Neucha',cursive;font-size:15.5px;line-height:1.35;color:var(--ink)}
 .cart-summary b{font-weight:400;color:var(--wine)}
-.cart-fill{margin-top:8px;padding:8px 12px;font-size:14.5px}
+.cart-more{margin:10px 0 0;font-family:'Neucha',cursive;font-size:14px}
 /* калькулятор бани в оформлении заказа */
 .banya-add{margin:0 0 16px;padding:12px 14px;background:linear-gradient(180deg,rgba(255,253,246,.9),rgba(253,243,223,.9));border:1.5px solid rgba(199,154,63,.55);border-radius:10px}
 .banya-add .cart-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 8px}
@@ -2237,10 +2252,13 @@ footer .note-hand{color:#d9c6a8}
             </div>
           </div>
           <div class="cart" id="delivery-cart">
-            <p class="cart-title">🧮 Калькулятор заказа</p>
+            <div class="cart-head">
+              <p class="cart-title">🧮 Калькулятор заказа</p>
+              <span class="cart-count" id="cart-count"></span>
+            </div>
             <div class="cart-items" id="cart-items"></div>
+            <div class="cart-total-line" id="cart-total-line"></div>
             <p class="cart-summary" id="cart-summary">Добавьте блюда — покажем сумму заказа и остаток до бесплатной доставки.</p>
-            <button type="button" class="cart-fill btn btn-ghost sm" id="cart-fill" hidden>Подставить в поле «Что привезти»</button>
             <p class="cart-more"><a href="#menu" data-mtab="menu">← Добавить или изменить блюда в меню</a></p>
           </div>
           <div class="banya-add" id="delivery-banya">
@@ -2255,22 +2273,23 @@ footer .note-hand{color:#d9c6a8}
           </div>
           <div class="fields">
             <div class="field">
-              <label for="d-name">Как вас зовут</label>
+              <label for="d-name">Как вас зовут <span class="req" aria-hidden="true">*</span></label>
               <input id="d-name" name="dname" type="text" placeholder="Имя" autocomplete="name" required>
               <span class="err" id="d-err-name" aria-live="polite"></span>
             </div>
             <div class="field">
-              <label for="d-phone">Телефон</label>
+              <label for="d-phone">Телефон <span class="req" aria-hidden="true">*</span></label>
               <input id="d-phone" name="dphone" type="tel" placeholder="+7 ___ ___-__-__" autocomplete="tel" required>
               <span class="err" id="d-err-phone" aria-live="polite"></span>
             </div>
             <div class="field full">
-              <label for="d-address">Адрес доставки</label>
-              <input id="d-address" name="daddress" type="text" placeholder="Улица, дом, квартира (или «забрать самому»)">
+              <label for="d-address">Адрес доставки <span class="req" aria-hidden="true">*</span></label>
+              <input id="d-address" name="daddress" type="text" placeholder="Улица, дом, квартира" required>
+              <span class="err" id="d-err-address" aria-live="polite"></span>
             </div>
             <div class="field full">
-              <label for="d-order">Что привезти</label>
-              <textarea id="d-order" name="dorder" rows="3" placeholder="Например: шашлык из баранины, салат Нубар, хлебная корзина"></textarea>
+              <label for="d-order">Дополнительные пожелания</label>
+              <textarea id="d-order" name="dorder" rows="3" placeholder="Например: без лука, острый соус, детский стул"></textarea>
             </div>
           </div>
           <div class="pay-methods" id="pay-methods">
@@ -2342,7 +2361,7 @@ footer .note-hand{color:#d9c6a8}
             <span class="combo-kicker">комбо для своих</span>
             <h3>Баня + еда из ресторана — и вкусно, и приятно</h3>
             <p>Забронируйте баню на дровах и закажите еду из ресторана к столу — привезём или накроем после парной. Один звонок — и вечер сложился.</p>
-            <a class="btn" href="#book" id="banya-combo-btn">Забронировать баню + еду</a>
+            <a class="btn" href="#checkout" data-mtab="checkout" id="banya-combo-btn">Забронировать баню + еду</a>
           </div>
         </div>
 
@@ -2695,24 +2714,28 @@ footer .note-hand{color:#d9c6a8}
               <span class="err" id="err-phone" aria-live="polite"></span>
             </div>
             <div class="field">
-              <label for="f-date">Дата</label>
-              <input id="f-date" name="date" type="date">
+              <label for="f-date">Дата <span class="req" aria-hidden="true">*</span></label>
+              <input id="f-date" name="date" type="date" required>
+              <span class="err" id="err-date" aria-live="polite"></span>
             </div>
             <div class="field">
-              <label for="f-time">Время</label>
-              <select id="f-time" name="time">
+              <label for="f-time">Время <span class="req" aria-hidden="true">*</span></label>
+              <select id="f-time" name="time" required>
+                <option value="">Выберите время</option>
                 <option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option>
                 <option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option>
                 <option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option>
-                <option>17:00</option><option>17:30</option><option selected>18:00</option><option>18:30</option>
+                <option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option>
                 <option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option>
                 <option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option>
                 <option>23:00</option><option>23:30</option>
               </select>
+              <span class="err" id="err-time" aria-live="polite"></span>
             </div>
             <div class="field">
-              <label for="f-guests">Гостей</label>
-              <input id="f-guests" name="guests" type="number" min="1" max="200" placeholder="2">
+              <label for="f-guests">Гостей <span class="req" aria-hidden="true">*</span></label>
+              <input id="f-guests" name="guests" type="number" min="1" max="200" placeholder="2" required>
+              <span class="err" id="err-guests" aria-live="polite"></span>
             </div>
             <div class="field">
               <label for="f-seat">Где сесть</label>
@@ -2858,20 +2881,23 @@ footer .note-hand{color:#d9c6a8}
           <span class="err" id="bm-err-phone" aria-live="polite"></span>
         </div>
         <div class="field">
-          <label for="bm-date">Дата</label>
-          <input id="bm-date" name="bmdate" type="date">
+          <label for="bm-date">Дата <span class="req" aria-hidden="true">*</span></label>
+          <input id="bm-date" name="bmdate" type="date" required>
+          <span class="err" id="bm-err-date" aria-live="polite"></span>
         </div>
         <div class="field">
-          <label for="bm-time">Время</label>
-          <select id="bm-time" name="bmtime">
+          <label for="bm-time">Время <span class="req" aria-hidden="true">*</span></label>
+          <select id="bm-time" name="bmtime" required>
+            <option value="">Выберите время</option>
             <option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option>
             <option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option>
             <option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option>
-            <option>17:00</option><option>17:30</option><option selected>18:00</option><option>18:30</option>
+            <option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option>
             <option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option>
             <option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option>
             <option>23:00</option><option>23:30</option>
           </select>
+          <span class="err" id="bm-err-time" aria-live="polite"></span>
         </div>
         <div class="field full">
           <label for="bm-guests">Гостей</label>
@@ -3620,6 +3646,9 @@ footer .note-hand{color:#d9c6a8}
   var phone = document.getElementById('f-phone');
   var errName = document.getElementById('err-name');
   var errPhone = document.getElementById('err-phone');
+  var errDate = document.getElementById('err-date');
+  var errTime = document.getElementById('err-time');
+  var errGuests = document.getElementById('err-guests');
   var occasion = document.getElementById('f-occasion');
   var customWrap = document.getElementById('f-custom-wrap');
   var customEl = document.getElementById('f-custom');
@@ -3647,6 +3676,9 @@ footer .note-hand{color:#d9c6a8}
 
   if (name) name.addEventListener('input', function () { setErr(name, errName, ''); });
   if (phone) phone.addEventListener('input', function () { setErr(phone, errPhone, ''); });
+  if (dateEl) dateEl.addEventListener('change', function () { setErr(dateEl, errDate, ''); });
+  if (timeEl) timeEl.addEventListener('change', function () { setErr(timeEl, errTime, ''); });
+  if (guestsEl) guestsEl.addEventListener('input', function () { setErr(guestsEl, errGuests, ''); });
   var bookConsentInit = document.getElementById('f-consent');
   if (bookConsentInit) bookConsentInit.addEventListener('change', function () {
     var ec = document.getElementById('err-consent');
@@ -3700,6 +3732,17 @@ footer .note-hand{color:#d9c6a8}
       if (!phone.value.trim()) ok = setErr(phone, errPhone, 'Без телефона не перезвоним') && ok;
       else if (digits.length < 10) ok = setErr(phone, errPhone, 'Похоже, в номере не хватает цифр') && ok;
       else setErr(phone, errPhone, '');
+
+      var datePre = dateEl && dateEl.value ? dateEl.value : '';
+      if (!datePre) ok = setErr(dateEl, errDate, 'Выберите дату') && ok;
+      else setErr(dateEl, errDate, '');
+      var timePre = timeEl && timeEl.value ? timeEl.value : '';
+      if (!timePre) ok = setErr(timeEl, errTime, 'Выберите время') && ok;
+      else setErr(timeEl, errTime, '');
+      var guestsPre = guestsEl && guestsEl.value ? guestsEl.value.trim() : '';
+      if (!guestsPre) ok = setErr(guestsEl, errGuests, 'Укажите число гостей') && ok;
+      else if (isNaN(Number(guestsPre)) || Number(guestsPre) < 1) ok = setErr(guestsEl, errGuests, 'Хотя бы один гость') && ok;
+      else setErr(guestsEl, errGuests, '');
 
       var bookConsent = document.getElementById('f-consent');
       var errConsent = document.getElementById('err-consent');
@@ -3840,6 +3883,7 @@ footer .note-hand{color:#d9c6a8}
     var dOrder = document.getElementById('d-order');
     var dErrName = document.getElementById('d-err-name');
     var dErrPhone = document.getElementById('d-err-phone');
+    var dErrAddr = document.getElementById('d-err-address');
     var dDone = document.getElementById('d-done');
     var dDoneText = document.getElementById('d-done-text');
     /* тумблер: заказать в ресторане / доставкой */
@@ -3849,7 +3893,6 @@ footer .note-hand{color:#d9c6a8}
     var dBanyaBox = document.getElementById('delivery-banya');
     var restVisitBox = document.getElementById('rest-visit');
     var dSubmitBtn = document.getElementById('d-submit');
-    var dOrderLabel = document.querySelector('label[for="d-order"]');
     function setOrderType(t) {
       orderType = t === 'delivery' ? 'delivery' : 'restaurant';
       otypeBtns.forEach(function (b) {
@@ -3861,7 +3904,7 @@ footer .note-hand{color:#d9c6a8}
       if (dBanyaBox) dBanyaBox.style.display = orderType === 'restaurant' ? '' : 'none';
       if (restVisitBox) restVisitBox.style.display = orderType === 'restaurant' ? '' : 'none';
       if (dSubmitBtn) dSubmitBtn.textContent = orderType === 'delivery' ? 'Заказать доставку' : 'Заказать в ресторане';
-      if (dOrderLabel) dOrderLabel.textContent = orderType === 'delivery' ? 'Что привезти' : 'Что заказать';
+      if (orderType !== 'delivery' && dAddr && dErrAddr) setErr(dAddr, dErrAddr, '');
     }
     otypeBtns.forEach(function (b) {
       b.addEventListener('click', function () { setOrderType(b.getAttribute('data-otype')); });
@@ -3882,7 +3925,8 @@ footer .note-hand{color:#d9c6a8}
     var cartQty = {};
     var cartHost = document.getElementById('cart-items');
     var cartSum = document.getElementById('cart-summary');
-    var cartFill = document.getElementById('cart-fill');
+    var cartCount = document.getElementById('cart-count');
+    var cartTotalLine = document.getElementById('cart-total-line');
     var dbHours = 0, DB_PRICE = 1200;
     var dbHoursEl = document.getElementById('db-hours');
     var dbSumEl = document.getElementById('db-sum');
@@ -3938,9 +3982,26 @@ footer .note-hand{color:#d9c6a8}
           + '<span class="cart-qty"><button type="button" class="cart-btn" data-cstep="-1" aria-label="Убрать порцию">−</button>'
           + '<b>' + q + '</b>'
           + '<button type="button" class="cart-btn" data-cstep="1" aria-label="Добавить порцию">+</button></span>'
+          + '<b class="cart-line">' + (p * q) + ' ₽</b>'
           + '</div>';
       });
+      if (!html && dbHours <= 0) {
+        html = '<p class="cart-empty">Пока пусто — выберите блюда в меню, они сразу появятся здесь.</p>';
+      }
       cartHost.innerHTML = html;
+      if (cartCount) {
+        var nLines = visible.length;
+        cartCount.textContent = nLines > 0 ? (nLines + ' ' + (nLines === 1 ? 'блюдо' : (nLines >= 2 && nLines <= 4 ? 'блюда' : 'блюд'))) : '';
+      }
+      if (cartTotalLine) {
+        if (t > 0) {
+          cartTotalLine.innerHTML = '<span>Итого по заказу</span><b>' + t + ' ₽</b>';
+          cartTotalLine.classList.add('on');
+        } else {
+          cartTotalLine.innerHTML = '';
+          cartTotalLine.classList.remove('on');
+        }
+      }
       if (cartSum) {
         if (visible.length === 0 && dbHours <= 0) {
           cartSum.textContent = 'Сначала выберите блюда в меню — они появятся здесь. Или просто напишите заказ в поле ниже.';
@@ -3958,7 +4019,6 @@ footer .note-hand{color:#d9c6a8}
           else cartSum.innerHTML = 'Сумма заказа: <b>' + t + ' ₽</b>' + partStr + '. До бесплатной доставки осталось <b>' + (3000 - t) + ' ₽</b>.' + preStr;
         }
       }
-      if (cartFill) cartFill.hidden = (visible.length === 0 && dbHours <= 0);
     }
     if (cartHost) {
       cartHost.addEventListener('click', function (e) {
@@ -3974,18 +4034,12 @@ footer .note-hand{color:#d9c6a8}
         renderCart();
       });
     }
-    if (cartFill) cartFill.addEventListener('click', function () {
-      if (dOrder) {
-        var ct = cartText();
-        dOrder.value = dOrder.value.trim() ? (dOrder.value.trim() + '\n' + ct) : ct;
-        dOrder.focus();
-      }
-    });
     if (dbMinus) dbMinus.addEventListener('click', function () { dbHours = Math.max(0, dbHours - 1); renderDeliveryBanya(); });
     if (dbPlus) dbPlus.addEventListener('click', function () { dbHours = Math.min(8, dbHours + 1); renderDeliveryBanya(); });
     renderDeliveryBanya();
     if (dName) dName.addEventListener('input', function () { setErr(dName, dErrName, ''); });
     if (dPhone) dPhone.addEventListener('input', function () { setErr(dPhone, dErrPhone, ''); });
+    if (dAddr) dAddr.addEventListener('input', function () { setErr(dAddr, dErrAddr, ''); });
     var dConsentInit = document.getElementById('d-consent');
     if (dConsentInit) dConsentInit.addEventListener('change', function () {
       var ec = document.getElementById('d-err-consent');
@@ -4001,6 +4055,12 @@ footer .note-hand{color:#d9c6a8}
       if (!dPhone.value.trim()) ok = setErr(dPhone, dErrPhone, 'Без телефона не перезвоним') && ok;
       else if (dDigits.length < 10) ok = setErr(dPhone, dErrPhone, 'Похоже, в номере не хватает цифр') && ok;
       else setErr(dPhone, dErrPhone, '');
+      if (orderType === 'delivery') {
+        if (!dAddr || !dAddr.value.trim()) ok = setErr(dAddr, dErrAddr, 'Укажите адрес доставки') && ok;
+        else setErr(dAddr, dErrAddr, '');
+      } else if (dAddr) {
+        setErr(dAddr, dErrAddr, '');
+      }
       var dConsent = document.getElementById('d-consent');
       var dErrConsent = document.getElementById('d-err-consent');
       if (dConsent && !dConsent.checked) {
@@ -4104,7 +4164,7 @@ footer .note-hand{color:#d9c6a8}
       }
       var dMsg = ['🔔 ' + (isDelivery ? 'Заказ доставки' : 'Заказ в ресторане') + ' — сайт «Юбилейный»', 'Номер заявки: № ' + dNum, 'Имя: ' + gName, 'Телефон: ' + gPhone, 'Оплата: ' + payLabel];
       if (gAddr) dMsg.push('Адрес: ' + gAddr);
-      if (gOrder) dMsg.push(isDelivery ? 'Что привезти: ' + gOrder : 'Что заказать: ' + gOrder);
+      if (gOrder) dMsg.push('Дополнительные пожелания: ' + gOrder);
       if (!isDelivery && visitText) dMsg.push('Визит: ' + visitText);
       if (!isDelivery && gWishes) dMsg.push('Пожелания: ' + gWishes);
       if (dbHours > 0) {
@@ -4240,23 +4300,36 @@ footer .note-hand{color:#d9c6a8}
       ? ('Вы платите за <b>' + c.pay + ' ч</b> = <b>' + c.price + ' ₽</b> · <b>' + c.free + ' ч</b> в подарок 🎉')
       : ('Баня на <b>' + bmHours + ' ч</b> = <b>' + c.price + ' ₽</b>');
   }
+  var banyaModalTimer = null;
   function openBanyaModal(prefillNote) {
     if (!banyaModal) return;
+    var bookSec = document.getElementById('book');
+    if (bookSec) bookSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     bmHours = Math.min(8, Math.max(1, bcHours || 2));
     renderBmHours();
     var doneBox = document.getElementById('bm-done');
     if (doneBox) doneBox.classList.remove('on');
     var errC = document.getElementById('bm-err-consent');
     if (errC) errC.textContent = '';
+    var errD = document.getElementById('bm-err-date');
+    if (errD) errD.textContent = '';
+    var errT = document.getElementById('bm-err-time');
+    if (errT) errT.textContent = '';
     var noteF = document.getElementById('bm-note');
     if (noteF) {
       if (prefillNote) noteF.value = prefillNote;
       else if (noteF.value === 'Хочу баню на дровах + еду из ресторана') noteF.value = '';
     }
-    banyaModal.hidden = false;
-    requestAnimationFrame(function () { banyaModal.classList.add('on'); });
-    document.body.style.overflow = 'hidden';
-    setTimeout(function () { var n = document.getElementById('bm-name'); if (n) n.focus(); }, 60);
+    if (banyaModalTimer) clearTimeout(banyaModalTimer);
+    banyaModalTimer = setTimeout(function () {
+      banyaModal.hidden = false;
+      requestAnimationFrame(function () { banyaModal.classList.add('on'); });
+      document.body.style.overflow = 'hidden';
+      setTimeout(function () {
+        var n = document.getElementById('bm-name');
+        if (n) { try { n.focus({ preventScroll: true }); } catch (err) { n.focus(); } }
+      }, 80);
+    }, 380);
   }
   function closeBanyaModal() {
     if (!banyaModal) return;
@@ -4291,6 +4364,10 @@ footer .note-hand{color:#d9c6a8}
     var bmErrPhoneEl = document.getElementById('bm-err-phone');
     if (bmNameEl) bmNameEl.addEventListener('input', function () { setErr(bmNameEl, bmErrNameEl, ''); });
     if (bmPhoneEl) bmPhoneEl.addEventListener('input', function () { setErr(bmPhoneEl, bmErrPhoneEl, ''); });
+    var bmDateInit = document.getElementById('bm-date');
+    if (bmDateInit) bmDateInit.addEventListener('change', function () { setErr(bmDateInit, document.getElementById('bm-err-date'), ''); });
+    var bmTimeInit = document.getElementById('bm-time');
+    if (bmTimeInit) bmTimeInit.addEventListener('change', function () { setErr(bmTimeInit, document.getElementById('bm-err-time'), ''); });
     var bmConsentInit = document.getElementById('bm-consent');
     if (bmConsentInit) bmConsentInit.addEventListener('change', function () {
       var ec = document.getElementById('bm-err-consent');
@@ -4310,6 +4387,12 @@ footer .note-hand{color:#d9c6a8}
       if (!phEl.value.trim()) ok = setErr(phEl, pErr, 'Без телефона не перезвоним') && ok;
       else if (dg.length < 10) ok = setErr(phEl, pErr, 'Похоже, в номере не хватает цифр') && ok;
       else setErr(phEl, pErr, '');
+      var bmDateV = document.getElementById('bm-date');
+      var bmTimeV = document.getElementById('bm-time');
+      if (!bmDateV || !bmDateV.value) ok = setErr(bmDateV, document.getElementById('bm-err-date'), 'Выберите дату') && ok;
+      else setErr(bmDateV, document.getElementById('bm-err-date'), '');
+      if (!bmTimeV || !bmTimeV.value) ok = setErr(bmTimeV, document.getElementById('bm-err-time'), 'Выберите время') && ok;
+      else setErr(bmTimeV, document.getElementById('bm-err-time'), '');
       var bmConsent = document.getElementById('bm-consent');
       var bmErrConsent = document.getElementById('bm-err-consent');
       if (bmConsent && !bmConsent.checked) {
@@ -4385,7 +4468,6 @@ footer .note-hand{color:#d9c6a8}
     });
   }
   bindBanyaBtn('banya-book-btn', '');
-  bindBanyaBtn('banya-combo-btn', 'Хочу баню на дровах + еду из ресторана');
   var banyaPick = document.getElementById('banya-pick-btn');
   if (banyaPick) banyaPick.addEventListener('click', function () {
     if (typeof seedDeliveryCart === 'function') seedDeliveryCart();
