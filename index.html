@@ -1357,6 +1357,24 @@ footer .note-hand{color:#d9c6a8}
 .otype-btn{flex:1 1 0;min-width:0;font-family:'Neucha',cursive;font-size:15px;line-height:1.1;padding:10px 12px;border-radius:12px;border:1.6px solid rgba(122,27,40,.35);background:rgba(251,247,236,.85);color:var(--wine);cursor:pointer;transition:background .15s ease,color .15s ease,transform .15s ease;white-space:nowrap}
 .otype-btn:hover{background:#fdf3df}
 .otype-btn.on{background:linear-gradient(180deg,#8a2231,var(--wine) 60%,#64141f);color:#fbf1dc;border-color:var(--gold);box-shadow:2px 3px 0 rgba(59,10,20,.22)}
+.add-note{margin:10px 0 0;font-family:'Neucha',cursive;font-size:15.5px;line-height:1.35;color:var(--wine)}
+.cart-more{margin:8px 0 0;font-family:'Neucha',cursive;font-size:14px}
+.cart-more a{color:var(--wine);border-bottom:1px dashed rgba(122,27,40,.5);text-decoration:none}
+.pay-methods{margin:0 0 14px;padding:12px 14px;background:linear-gradient(180deg,rgba(255,253,246,.9),rgba(253,243,223,.9));border:1.5px solid rgba(199,154,63,.55);border-radius:10px}
+.pay-methods .cart-title{margin:0 0 8px}
+.pay-type{margin:0 0 4px}
+.pay-methods .cart-summary{margin:6px 0 0}
+.checkout-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:start}
+.checkout-side{padding:28px 26px 24px}
+.checkout-side h3{font-family:'Caveat',cursive;font-size:30px;line-height:1;margin:0 0 12px;color:var(--wine)}
+.checkout-side .tape{top:12px;right:14px;left:auto}
+.banya-plus{margin-top:22px;padding:28px 26px 24px}
+.banya-plus h3{font-family:'Caveat',cursive;font-size:32px;line-height:1;margin:0 0 10px;color:var(--wine)}
+.banya-plus .tape{top:12px;right:14px;left:auto}
+@media (max-width:420px){
+  .pay-type{flex-wrap:wrap}
+  .pay-type .otype-btn{flex:1 1 30%;font-size:14px;padding:9px 6px}
+}
 /* мини-корзина доставки */
 .cart{margin:0 0 16px;padding:12px 14px;background:rgba(255,255,255,.55);border:1.5px solid rgba(199,154,63,.55);border-radius:10px}
 .cart-title{margin:0 0 8px;font-family:'Caveat',cursive;font-size:24px;line-height:1;color:var(--wine)}
@@ -1647,7 +1665,7 @@ footer .note-hand{color:#d9c6a8}
   .hit-week{padding:24px 20px 22px}
   .hit-week-grid{grid-template-columns:1fr 1fr}
   .hit-week-grid .hit-card:last-child{grid-column:1/-1}
-  .delivery-grid,.banya-grid{grid-template-columns:1fr}
+  .delivery-grid,.banya-grid,.checkout-grid{grid-template-columns:1fr}
   .menu-grid .menu-items{grid-template-columns:minmax(0,1fr)}
   .menu-side{grid-template-columns:1fr}
   .banya-combo h3{font-size:32px}
@@ -1857,10 +1875,11 @@ footer .note-hand{color:#d9c6a8}
         <p>Вкладки, чтобы всё было под рукой: меню с ценами, доставка и баня на дровах.</p>
       </div>
 
-      <div class="tabs-bar reveal" role="tablist" aria-label="Меню, доставка, баня на дровах">
+      <div class="tabs-bar reveal" role="tablist" aria-label="Меню, доставка, баня на дровах, оформление заказа">
         <button type="button" class="tab-btn on" role="tab" id="tabbtn-menu" aria-selected="true" aria-controls="tab-menu" data-mtab="menu"><span aria-hidden="true">🍽️</span> Меню</button>
         <button type="button" class="tab-btn" role="tab" id="tabbtn-delivery" aria-selected="false" aria-controls="tab-delivery" data-mtab="delivery"><span aria-hidden="true">🚚</span> Доставка</button>
         <button type="button" class="tab-btn" role="tab" id="tabbtn-banya" aria-selected="false" aria-controls="tab-banya" data-mtab="banya"><span aria-hidden="true">🔥</span> Баня на дровах</button>
+        <button type="button" class="tab-btn" role="tab" id="tabbtn-checkout" aria-selected="false" aria-controls="tab-checkout" data-mtab="checkout"><span aria-hidden="true">📝</span> Оформление заказа</button>
       </div>
 
       <div class="tab-panel" id="tab-menu" role="tabpanel" aria-labelledby="tabbtn-menu">
@@ -2069,14 +2088,15 @@ footer .note-hand{color:#d9c6a8}
             <div class="order-progress" id="order-progress"><span></span></div>
             <p class="order-hint" id="order-hint"></p>
             <div class="order-actions">
-              <a class="btn" href="#delivery" data-mtab="delivery" id="order-go">🛵 Оформить доставку</a>
+              <a class="btn" href="#checkout" data-mtab="checkout" id="order-go">📝 Оформить заказ</a>
             </div>
           </div>
           <p class="menu-foot">Средний счёт — 1500 ₽ на человека<br><span class="note-hand" style="font-size:15px;color:var(--ink-soft)">цены и наличие уточняйте у ресторана — меню обновляется · акции не суммируются</span></p>
           <div class="menu-actions">
-            <a class="btn order-big-btn" href="#delivery" data-mtab="delivery" id="order-main-cta">🛵 Заказать с доставкой</a>
+            <a class="btn order-big-btn" href="#checkout" data-mtab="checkout" id="order-main-cta">📝 Оформить заказ</a>
             <a class="btn btn-ghost" href="https://yandex.ru/maps/org/yubileyny/106015831882/menu/" target="_blank" rel="noopener">Меню на Яндекс Картах</a>
           </div>
+          <p class="add-note">➕ Выбранные блюда попадут в калькулятор при оформлении заказа.</p>
         </div>
       </div>
 
@@ -2113,13 +2133,41 @@ footer .note-hand{color:#d9c6a8}
             <li><span class="tick" aria-hidden="true">✓</span><span>Своим курьером — еда приезжает горячей</span></li>
             <li><span class="tick" aria-hidden="true">✓</span><span>Халяль, детское и постное меню</span></li>
             <li><span class="tick" aria-hidden="true">✓</span><span>Можно забрать с собой — навынос</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span>Оплата наличными, картой или по СБП</span></li>
           </ul>
           <p class="promo-note">Акции не суммируются.</p>
+          <p class="add-note">➕ Добавить блюда в заказ можно при оформлении заказа.</p>
           <div class="delivery-actions">
-            <a class="btn" href="tel:+79600397888">Заказать: +7 (960) 039-78-88</a>
+            <a class="btn" href="#checkout" data-mtab="checkout">📝 Оформить заказ</a>
+            <a class="btn btn-ghost" href="tel:+79600397888">Заказать: +7 (960) 039-78-88</a>
           </div>
         </div>
 
+        <div class="delivery-card card-soft delivery-plus">
+          <div class="tape tape--green" aria-hidden="true"></div>
+          <h3>Главные плюсы доставки</h3>
+          <ul class="mini-list">
+            <li><span class="tick" aria-hidden="true">✓</span><span>Бесплатно по городу от 3000 ₽ — свой курьер, еда горячая</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span>Большое меню: салаты, мангал, супы, рыба, халяль и постное</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span>Онлайн-калькулятор: сразу видно состав заказа и сумму</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span>Удобная оплата: наличными, картой или по СБП</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span>Можно забрать самому — еда навынос</span></li>
+          </ul>
+          <p class="delivery-note">Добавить блюда к заказу можно при оформлении заказа — калькулятор сразу пересчитает сумму.</p>
+          <div class="delivery-actions">
+            <a class="btn" href="#checkout" data-mtab="checkout">📝 Оформить заказ</a>
+          </div>
+        </div>
+      </div>
+      </div><!-- /tab-delivery -->
+
+      <div class="tab-panel" id="tab-checkout" role="tabpanel" aria-labelledby="tabbtn-checkout" hidden>
+        <div class="tab-intro reveal">
+          <h3>Оформление заказа</h3>
+          <p>Проверьте состав заказа, выберите способ получения и оплаты — заявка сразу уйдёт администратору.</p>
+        </div>
+
+        <div class="checkout-grid reveal">
         <form class="delivery-form card-soft" id="delivery-form" novalidate>
           <h3>Оформить заказ</h3>
           <div class="order-type" id="order-type" role="radiogroup" aria-label="Как получить заказ">
@@ -2127,10 +2175,11 @@ footer .note-hand{color:#d9c6a8}
             <button type="button" class="otype-btn" data-otype="delivery" aria-pressed="false">🛵 Доставкой</button>
           </div>
           <div class="cart" id="delivery-cart">
-            <p class="cart-title">Соберите заказ — посчитаем сумму</p>
+            <p class="cart-title">🧮 Калькулятор заказа</p>
             <div class="cart-items" id="cart-items"></div>
             <p class="cart-summary" id="cart-summary">Добавьте блюда — покажем сумму заказа и остаток до бесплатной доставки.</p>
             <button type="button" class="cart-fill btn btn-ghost sm" id="cart-fill" hidden>Подставить в поле «Что привезти»</button>
+            <p class="cart-more"><a href="#menu" data-mtab="menu">← Добавить или изменить блюда в меню</a></p>
           </div>
           <div class="banya-add" id="delivery-banya">
             <p class="cart-title">🛁 Баня на дровах <small>· до 5 человек · 5-й час — бесплатно</small></p>
@@ -2162,22 +2211,44 @@ footer .note-hand{color:#d9c6a8}
               <textarea id="d-order" name="dorder" rows="3" placeholder="Например: шашлык из баранины, салат Нубар, хлебная корзина"></textarea>
             </div>
           </div>
+          <div class="pay-methods" id="pay-methods">
+            <p class="cart-title">💳 Оплата</p>
+            <div class="order-type pay-type" id="pay-type" role="radiogroup" aria-label="Способ оплаты">
+              <button type="button" class="otype-btn pay-btn on" data-pay="sbp" aria-pressed="true">📱 СБП</button>
+              <button type="button" class="otype-btn pay-btn" data-pay="card" aria-pressed="false">💳 Картой</button>
+              <button type="button" class="otype-btn pay-btn" data-pay="cash" aria-pressed="false">💵 Наличными</button>
+            </div>
+            <p class="cart-summary" id="pay-note">Оплата по СБП: после оформления администратор пришлёт ссылку или QR-код в WhatsApp.</p>
+          </div>
           <label class="consent" for="d-consent">
             <input type="checkbox" id="d-consent" name="dconsent">
             <span>Даю согласие на обработку персональных данных для обработки моего заказа в соответствии с <a href="#privacy">политикой конфиденциальности</a>.</span>
           </label>
           <span class="err" id="d-err-consent" aria-live="polite"></span>
           <div class="form-actions">
-            <button class="btn" type="submit" id="d-submit">Заказать доставку</button>
+            <button class="btn" type="submit" id="d-submit">Оформить заказ</button>
           </div>
           <p class="form-note">Заявка уйдёт администратору. Или сразу звоните: <a href="tel:+79600397888">+7 (960) 039-78-88</a>. По городу — бесплатно от 3000 ₽; за город — по договорённости с оператором.</p>
           <div class="done" id="d-done" role="status" aria-live="polite">
             <strong class="done-title" id="d-done-title">Заявка принята</strong>
             <span id="d-done-text"></span>
+            <p id="d-pay-wa-row" hidden><a class="btn" id="d-pay-wa" href="#" target="_blank" rel="noopener">📱 Оплатить по СБП — написать в WhatsApp</a></p>
           </div>
         </form>
-      </div>
-      </div><!-- /tab-delivery -->
+        <aside class="checkout-side card-soft">
+          <div class="tape" aria-hidden="true"></div>
+          <h3>Доставка и оплата</h3>
+          <ul class="mini-list">
+            <li><span class="tick" aria-hidden="true">✓</span><span>По городу — бесплатно от 3000 ₽, за город — по договорённости с оператором</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span>Свой курьер — привозим горячим</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span>СБП — пришлём ссылку или QR-код в WhatsApp после оформления</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span>Картой или наличными — курьеру при получении или в ресторане</span></li>
+          </ul>
+          <p class="add-note">➕ Добавить ещё блюда можно в меню — они сразу появятся в калькуляторе заказа.</p>
+          <p class="form-note">Есть вопросы? Звоните: <a href="tel:+79600397888">+7 (960) 039-78-88</a>.</p>
+        </aside>
+        </div>
+      </div><!-- /tab-checkout -->
 
       <div class="tab-panel" id="tab-banya" role="tabpanel" aria-labelledby="tabbtn-banya" hidden>
         <div class="tab-intro reveal">
@@ -2204,6 +2275,7 @@ footer .note-hand{color:#d9c6a8}
               <p class="bc-summary" id="bc-summary"></p>
             </div>
             <p class="promo-note">Акции не суммируются.</p>
+            <p class="add-note">➕ Добавить закуски и блюда из ресторана к бане можно при оформлении заказа.</p>
             <div class="banya-actions">
               <a class="btn" href="#book" id="banya-book-btn">Забронировать баню</a>
               <a class="btn btn-ghost" href="tel:+79033883670">Позвонить: +7 (903) 388-36-70</a>
@@ -2218,6 +2290,22 @@ footer .note-hand{color:#d9c6a8}
           </div>
         </div>
 
+        <div class="banya-plus card-soft reveal">
+          <div class="tape" aria-hidden="true"></div>
+          <h3>Главные плюсы бани</h3>
+          <ul class="mini-list">
+            <li><span class="tick" aria-hidden="true">✓</span><span>Баня на дровах — мягкий пар и настоящий дух</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span>До 5 человек, 1200 ₽/час, 5-й час — бесплатно</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span>Веники, полотенца, чай и душ включены в стоимость</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span>После парной — сад, беседка и отдых на воздухе</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span>Можно заказать еду из ресторана прямо к бане</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span>Оплата наличными, картой или по СБП</span></li>
+          </ul>
+          <div class="banya-actions">
+            <a class="btn" href="#checkout" data-mtab="checkout">📝 Оформить заказ с баней</a>
+          </div>
+        </div>
+
         <div class="banya-perks reveal">
           <div class="bperk"><span aria-hidden="true">🪵</span>Настоящие дрова<br><small>пар мягкий и долгий</small></div>
           <div class="bperk"><span aria-hidden="true">🫖</span>Чай и веники<br><small>уже включены в цену</small></div>
@@ -2229,7 +2317,7 @@ footer .note-hand{color:#d9c6a8}
           <div class="bs-text">
             <span class="combo-kicker">закуска + баня</span>
             <h3>Хотите «Баню с закуской»?</h3>
-            <p>Выберите блюда в меню — мы привезём их прямо к бане, когда будете готовы. Отметьте «+», нажмите кнопку ниже — и баня с закуской соберётся сама.</p>
+            <p>Выберите блюда в меню — мы привезём их прямо к бане, когда будете готовы. Отметьте «+», нажмите кнопку ниже — и баня с закуской соберётся сама. Добавить блюда можно при оформлении заказа.</p>
             <a class="btn" href="#menu" data-mtab="menu" id="banya-pick-btn">Выбрать закуску в меню →</a>
           </div>
           <div class="bs-arrow" aria-hidden="true">↙</div>
@@ -2672,7 +2760,7 @@ footer .note-hand{color:#d9c6a8}
 
 <div class="mobile-cta" aria-hidden="true">
   <a class="mcta-call" href="tel:+79033883670">📞 Позвонить</a>
-  <a class="mcta-order" href="#delivery" data-mtab="delivery">🛵 Заказать</a>
+  <a class="mcta-order" href="#checkout" data-mtab="checkout">📝 Заказать</a>
   <a class="mcta-book" href="#book">🍽️ Забронировать</a>
 </div>
 
@@ -3107,7 +3195,7 @@ footer .note-hand{color:#d9c6a8}
     var mainCta = document.getElementById('order-main-cta');
     if (mainCta) {
       var cnt = names.reduce(function (s, k) { return s + menuCart[k]; }, 0);
-      mainCta.textContent = cnt > 0 ? ('🛵 Оформить заказ (' + cnt + ' шт)') : '🛵 Заказать с доставкой';
+      mainCta.textContent = cnt > 0 ? ('📝 Оформить заказ (' + cnt + ' шт)') : '📝 Оформить заказ';
     }
     saveMenuCart();
   }
@@ -3184,7 +3272,7 @@ footer .note-hand{color:#d9c6a8}
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    ['menu', 'delivery', 'banya'].forEach(function (k) {
+    ['menu', 'delivery', 'banya', 'checkout'].forEach(function (k) {
       var p = document.getElementById('tab-' + k);
       if (!p) return;
       var show = k === name;
@@ -3200,6 +3288,7 @@ footer .note-hand{color:#d9c6a8}
     mTabs.forEach(function (b, idx) {
       b.addEventListener('click', function () {
         var nm = b.getAttribute('data-mtab');
+        if (nm === 'checkout' && typeof seedDeliveryCart === 'function') seedDeliveryCart();
         showMenuTab(nm, false);
         try { history.replaceState(null, '', '#' + nm); } catch (err) {}
       });
@@ -3218,20 +3307,20 @@ footer .note-hand{color:#d9c6a8}
       a.addEventListener('click', function (e) {
         e.preventDefault();
         var tname = a.getAttribute('data-mtab');
-        if (tname === 'delivery' && typeof seedDeliveryCart === 'function') seedDeliveryCart();
+        if (tname === 'checkout' && typeof seedDeliveryCart === 'function') seedDeliveryCart();
         showMenuTab(tname, true);
         try { history.replaceState(null, '', '#' + tname); } catch (err) {}
       });
     });
     window.addEventListener('hashchange', function () {
       var h = (location.hash || '').replace('#', '');
-      if (h === 'delivery' || h === 'banya' || h === 'menu') {
-        if (h === 'delivery' && typeof seedDeliveryCart === 'function') seedDeliveryCart();
+      if (h === 'delivery' || h === 'banya' || h === 'menu' || h === 'checkout') {
+        if (h === 'checkout' && typeof seedDeliveryCart === 'function') seedDeliveryCart();
         showMenuTab(h, true);
       }
     });
-    if (location.hash === '#delivery' || location.hash === '#banya') {
-      if (location.hash === '#delivery' && typeof seedDeliveryCart === 'function') seedDeliveryCart();
+    if (location.hash === '#delivery' || location.hash === '#banya' || location.hash === '#checkout') {
+      if (location.hash === '#checkout' && typeof seedDeliveryCart === 'function') seedDeliveryCart();
       showMenuTab(location.hash.slice(1), true);
     }
   }
@@ -3653,6 +3742,28 @@ footer .note-hand{color:#d9c6a8}
       b.addEventListener('click', function () { setOrderType(b.getAttribute('data-otype')); });
     });
     setOrderType(orderType);
+    /* способ оплаты */
+    var payMethod = 'sbp';
+    var payBtns = document.querySelectorAll('#pay-type .pay-btn');
+    var payNote = document.getElementById('pay-note');
+    var PAY_TEXT = {
+      sbp: 'Оплата по СБП: после оформления администратор пришлёт ссылку или QR-код в WhatsApp.',
+      card: 'Оплата картой: курьеру при получении или в ресторане.',
+      cash: 'Оплата наличными: курьеру при получении или в ресторане.'
+    };
+    function setPayMethod(p) {
+      payMethod = (p === 'card' || p === 'cash') ? p : 'sbp';
+      payBtns.forEach(function (b) {
+        var on = b.getAttribute('data-pay') === payMethod;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (payNote) payNote.textContent = PAY_TEXT[payMethod];
+    }
+    payBtns.forEach(function (b) {
+      b.addEventListener('click', function () { setPayMethod(b.getAttribute('data-pay')); });
+    });
+    setPayMethod(payMethod);
     /* мини-корзина доставки */
     var cartNames = [];
     var cartQty = {};
@@ -3791,6 +3902,8 @@ footer .note-hand{color:#d9c6a8}
       var now = new Date();
       var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
       var isDelivery = orderType === 'delivery';
+      var payLabels = { sbp: 'СБП', card: 'Картой', cash: 'Наличными' };
+      var payLabel = payLabels[payMethod] || 'СБП';
       var dNum = (isDelivery ? 'ДБ-' : 'ЗР-') + p2(now.getDate()) + p2(now.getMonth() + 1) + '-' + p2(now.getHours()) + p2(now.getMinutes()) + '-' + p2(Math.floor(Math.random() * 90) + 10);
       var gName = dName.value.trim();
       var gPhone = dPhone.value.trim();
@@ -3839,12 +3952,13 @@ footer .note-hand{color:#d9c6a8}
         items: odItems,
         total: dishesTotal(),
         deliveryId: rec ? rec.id : '',
-        number: dNum
+        number: dNum,
+        payment: payLabel
       };
       if (odItems.length || gOrder) {
         try { inboxPush({ kind: 'order', data: orderRec }); } catch (e) {}
       }
-      var dMsg = ['🔔 ' + (isDelivery ? 'Заказ доставки' : 'Заказ в ресторане') + ' — сайт «Юбилейный»', 'Номер заявки: № ' + dNum, 'Имя: ' + gName, 'Телефон: ' + gPhone];
+      var dMsg = ['🔔 ' + (isDelivery ? 'Заказ доставки' : 'Заказ в ресторане') + ' — сайт «Юбилейный»', 'Номер заявки: № ' + dNum, 'Имя: ' + gName, 'Телефон: ' + gPhone, 'Оплата: ' + payLabel + (payMethod === 'sbp' ? ' (ссылку/QR пришлём в WhatsApp)' : '')];
       if (gAddr) dMsg.push('Адрес: ' + gAddr);
       if (gOrder) dMsg.push(isDelivery ? 'Что привезти: ' + gOrder : 'Что заказать: ' + gOrder);
       if (isDelivery && dbHours > 0) {
@@ -3857,9 +3971,21 @@ footer .note-hand{color:#d9c6a8}
       else dMsg.push('Гость заказал в ресторане — приготовить и подать в зал.');
       notifyAdmin(isDelivery ? 'Заказ доставки' : 'Заказ в ресторане', dMsg.join('\n'));
       trackGoal(isDelivery ? 'delivery' : 'order_in_restaurant');
+      var sbpTail = payMethod === 'sbp' ? ' Для оплаты по СБП пришлём ссылку или QR-код в WhatsApp.' : '';
       if (dDoneText) dDoneText.textContent = isDelivery
-        ? 'Спасибо! Заявка № ' + dNum + ' сохранена — администратор свяжется с вами для подтверждения. Телефон доставки: +7 (960) 039-78-88.'
-        : 'Спасибо! Заказ № ' + dNum + ' принят — администратор свяжется с вами для подтверждения. Ждём вас в ресторане: Красноармейская ул., 13.';
+        ? 'Спасибо! Заявка № ' + dNum + ' сохранена — администратор свяжется с вами для подтверждения.' + sbpTail + ' Телефон доставки: +7 (960) 039-78-88.'
+        : 'Спасибо! Заказ № ' + dNum + ' принят — администратор свяжется с вами для подтверждения.' + sbpTail + ' Ждём вас в ресторане: Красноармейская ул., 13.';
+      var payWaRow = document.getElementById('d-pay-wa-row');
+      var payWa = document.getElementById('d-pay-wa');
+      if (payWaRow && payWa) {
+        if (payMethod === 'sbp') {
+          var waPayText = 'Здравствуйте! Оформил(а) заказ № ' + dNum + ' на сайте ресторана «Юбилейный». Хочу оплатить по СБП — пришлите, пожалуйста, ссылку или QR-код.' + (gTotal ? ' Сумма: ' + gTotal + ' ₽.' : '');
+          payWa.href = 'https://wa.me/79033883670?text=' + encodeURIComponent(waPayText);
+          payWaRow.hidden = false;
+        } else {
+          payWaRow.hidden = true;
+        }
+      }
       if (dDone) {
         dDone.classList.add('on');
         dDone.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

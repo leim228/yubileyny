@@ -4,7 +4,7 @@
 <head>
 <script>
 (function () {
-  var BUILD_VERSION = 'v10';
+  var BUILD_VERSION = 'v11';
   try {
     if (location.search.indexOf('v=' + BUILD_VERSION) === -1) {
       if (location.search) {
@@ -742,6 +742,7 @@ function inboxMerge(p) {
             no: Number(d.no) || 0,
             number: d.number ? String(d.number) : '',
             deliveryId: d.deliveryId ? String(d.deliveryId) : '',
+            payment: d.payment ? String(d.payment) : '',
             status: (['new', 'cooking', 'ready', 'served', 'cancelled'].indexOf(d.status) !== -1) ? d.status : 'new',
             zone: String(d.zone || 'Зал'),
             place: String(d.place || ''),
@@ -945,6 +946,7 @@ var REMOVED_KEY = 'yubileyny_removed_v1';
       servedAt: o.servedAt || 0,
       deliveryId: o.deliveryId || '',
       number: o.number || '',
+      payment: o.payment || '',
       items: Array.isArray(o.items) ? o.items : [],
       total: Number(o.total) || 0
     };
@@ -990,6 +992,7 @@ var zone = esc(o.zone + (o.place ? ' · ' + o.place : ''));
       + '<div class="order-timer">🕒 ' + fmtTime(o.createdAt) + ' · ⏱ <span class="timer">' + fmtElapsed(Date.now() - o.createdAt) + '</span></div></div>'
       + '<ul class="order-items">' + itemsHtml + '</ul>'
       + (o.comment ? '<p class="order-note">✎ ' + esc(o.comment) + '</p>' : '')
+      + (o.payment ? '<p class="order-note">💳 Оплата: ' + esc(o.payment) + '</p>' : '')
       + '<div class="order-total"><span>Итого</span><b>' + fmt(o.total) + ' ₽</b></div>'
       + courierBtn
       + '<div class="order-actions"><button type="button" class="btn sm" data-act="next">' + nextLabel + ' →</button>'
