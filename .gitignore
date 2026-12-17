@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.log
+# ключи и служебные файлы html.cafe — не публикуем
+site.json
+admin-site.json
+published.txt
+admin_url.txt
+publish_cafe.py

@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Админ-панель — ресторан «Юбилейный»</title>
+<meta name="theme-color" content="#3b0a14">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f5efe2'/%3E%3Cpath d='M10 34 L32 14 L54 34' fill='none' stroke='%237a1b28' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M17 32 V52 H47 V32' fill='none' stroke='%232b2622' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M32 14 V6' stroke='%237a1b28' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 6 l9 4 l-9 4 z' fill='%237a1b28'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:'Caveat';src:url(data:font/woff2;base64,__CAVEAT400__) format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Caveat';src:url(data:font/woff2;base64,__CAVEAT700__) format('woff2');font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Neucha';src:url(data:font/woff2;base64,__NEUCHA__) format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Neucha';src:url(data:font/woff2;base64,__NEUCHA_LATIN__) format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2000-206F,U+FEFF,U+FFFD}
+@font-face{font-family:'Marck';src:url(data:font/woff2;base64,__MARCK__) format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+
+:root{
+  --paper:#f5efe2;--paper-2:#efe7d6;--ink:#2b2622;--ink-soft:#5c534a;
+  --wine:#7a1b28;--wine-dark:#4a0c17;--burgundy:#3b0a14;--burgundy-deep:#2b060d;
+  --gold:#c79a3f;--gold-light:#e6ca8a;--gold-pale:#f3e3c2;--green:#4c6b4e;
+  --line:rgba(43,38,34,.22);
+  --shadow:0 10px 22px -14px rgba(43,38,34,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;background:var(--paper);color:var(--ink);
+  font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.5;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(520px 360px at 8% 6%, rgba(199,154,63,.14), transparent 70%),
+    radial-gradient(620px 420px at 96% 28%, rgba(122,27,40,.08), transparent 70%),
+    radial-gradient(420px 360px at 16% 92%, rgba(76,107,78,.09), transparent 70%);
+  background-attachment:fixed;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.wrap{width:min(1400px,100% - 36px);margin-inline:auto}
+
+/* ---------- шапка ---------- */
+header.top{background:linear-gradient(100deg,var(--burgundy-deep),var(--burgundy) 55%,#52101d);border-bottom:2px solid var(--gold);color:#f1e3c8;padding:12px 0 0;box-shadow:0 10px 24px -18px rgba(43,6,13,.8)}
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:2px 3px 0 rgba(0,0,0,.3);transform:rotate(-3deg);flex:none}
+.brand-txt{display:flex;flex-direction:column;line-height:1.05}
+.brand-txt b{font-family:'Marck',cursive;font-weight:400;font-size:30px;color:#f8ecd2}
+.brand-txt span{font-family:'Neucha',cursive;font-size:14.5px;color:#d9c6a8;letter-spacing:.02em}
+.top-right{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.top-link{font-family:'Neucha',cursive;font-size:16.5px;color:var(--gold-light);text-decoration:none;border-bottom:2px dashed rgba(230,202,138,.5);white-space:nowrap}
+.top-link:hover{color:#fff3da}
+.clock{display:flex;align-items:baseline;gap:10px;font-family:'Neucha',cursive;white-space:nowrap}
+.clock span{font-size:15px;color:#d9c6a8}
+.clock b{font-size:22px;font-weight:400;color:var(--gold-light);letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:8px;margin-top:12px}
+.tab{
+  appearance:none;border:2px solid transparent;border-bottom:none;background:transparent;color:#e6d3b4;
+  font-family:'Caveat',cursive;font-size:26px;line-height:1;padding:10px 20px 11px;border-radius:14px 14px 0 0;
+  display:inline-flex;align-items:center;gap:9px;transition:background .2s ease,color .2s ease;position:relative;top:2px;
+}
+.tab:hover{color:#fff3da;background:rgba(230,202,138,.1)}
+.tab.on{background:var(--paper);color:var(--burgundy);border-color:var(--gold);top:2px}
+.tab em{font-family:'Neucha',cursive;font-style:normal;font-size:13px;line-height:1;min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:inline-grid;place-items:center;background:var(--gold);color:var(--burgundy)}
+.tab:not(.on) em{background:rgba(230,202,138,.22);color:var(--gold-light)}
+
+/* ---------- секции ---------- */
+main{padding:22px 0 60px}
+.pane{animation:paneIn .35s ease both}
+@keyframes paneIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.stat{position:relative;background:#fffaf0;border:1.5px solid rgba(199,154,63,.55);border-radius:14px;padding:13px 18px 12px;box-shadow:0 10px 20px -18px rgba(59,10,20,.55);overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--gold),var(--wine))}
+.stat b{display:block;font-family:'Caveat',cursive;font-weight:700;font-size:36px;line-height:1.05;color:var(--burgundy);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{display:block;font-family:'Neucha',cursive;font-size:14.5px;color:var(--ink-soft);line-height:1.25;margin-top:2px}
+
+.board-bar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:16px}
+.hint{margin:0;font-family:'Neucha',cursive;font-size:15.5px;color:var(--ink-soft);max-width:62ch;line-height:1.35}
+.board-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;
+  font-family:'Neucha',cursive;font-size:18px;line-height:1;padding:13px 20px;color:#fbf1dc;
+  background:linear-gradient(180deg,#8a2231,var(--wine) 60%,#64141f);
+  border:2px solid var(--gold);border-radius:220px 16px 200px 14px / 16px 200px 14px 210px;
+  box-shadow:3px 4px 0 rgba(59,10,20,.28);transition:transform .15s ease,box-shadow .15s ease,background .2s ease;
+}
+.btn:hover{transform:translate(-1px,-2px) rotate(-.4deg);box-shadow:5px 7px 0 rgba(59,10,20,.24)}
+.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(59,10,20,.3)}
+.btn.sm{font-size:16px;padding:10px 14px}
+.btn-ghost{background:rgba(251,247,236,.7);color:var(--wine);border-color:var(--wine);box-shadow:3px 4px 0 rgba(122,27,40,.14)}
+.btn-ghost:hover{background:#fdf3df;box-shadow:5px 7px 0 rgba(122,27,40,.14)}
+.btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:3px 4px 0 rgba(59,10,20,.16)}
+a.btn{white-space:nowrap}
+:focus-visible{outline:2px solid rgba(122,27,40,.65);outline-offset:2px;border-radius:6px}
+
+/* ---------- табло заказов ---------- */
+.board-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.col{--st:var(--gold);--st-soft:rgba(199,154,63,.16);background:rgba(255,255,255,.42);border:1.5px solid rgba(59,10,20,.14);border-top:4px solid var(--st);border-radius:16px;padding:14px 14px 16px;min-height:200px}
+.col[data-status="new"]{--st:#b8862b;--st-soft:rgba(199,154,63,.18)}
+.col[data-status="cooking"]{--st:#b4532a;--st-soft:rgba(180,83,42,.14)}
+.col[data-status="ready"]{--st:#3f7a4a;--st-soft:rgba(63,122,74,.14)}
+.col-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:0 2px}
+.col-head h2{margin:0;font-family:'Caveat',cursive;font-weight:700;font-size:30px;line-height:1;color:var(--st)}
+.col-count{font-family:'Neucha',cursive;font-size:15px;line-height:1;min-width:30px;height:30px;padding:0 8px;border-radius:99px;display:inline-grid;place-items:center;background:var(--st);color:#fff8ea;box-shadow:0 4px 8px -5px rgba(43,6,13,.5)}
+.col-body{display:grid;gap:12px}
+.empty{margin:6px 2px;padding:18px 14px;border:1.6px dashed rgba(59,10,20,.24);border-radius:12px;font-family:'Neucha',cursive;font-size:15px;color:var(--ink-soft);text-align:center;line-height:1.35;background:rgba(255,250,240,.5)}
+
+.order{position:relative;background:#fffaf0;border:1.5px solid rgba(59,10,20,.16);border-left:5px solid var(--st);border-radius:12px;padding:12px 14px 12px;box-shadow:0 8px 16px -14px rgba(59,10,20,.55);animation:orderIn .3s cubic-bezier(.2,.7,.2,1) both;transition:box-shadow .25s ease,border-color .25s ease}
+@keyframes orderIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.order.urgent{border-color:#b4532a;box-shadow:0 0 0 2px rgba(180,83,42,.22),0 10px 18px -14px rgba(59,10,20,.6)}
+.order.urgent .order-timer{color:#a4432a;animation:urgentPulse 1.4s ease-in-out infinite}
+@keyframes urgentPulse{0%,100%{opacity:1}50%{opacity:.55}}
+.order-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.order-num{font-family:'Caveat',cursive;font-weight:700;font-size:30px;line-height:.95;color:var(--burgundy)}
+.order-zone{font-family:'Neucha',cursive;font-size:14.5px;color:var(--ink-soft);line-height:1.25;margin-top:2px}
+.order-timer{font-family:'Neucha',cursive;font-size:16px;color:var(--wine);white-space:nowrap;line-height:1;display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:99px;background:var(--st-soft);font-variant-numeric:tabular-nums}
+.order-items{list-style:none;margin:9px 0 8px;padding:8px 0;border-top:1px dashed rgba(59,10,20,.18);border-bottom:1px dashed rgba(59,10,20,.18);display:grid;gap:4px}
+.order-items li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;line-height:1.3}
+.order-items .qty{color:var(--wine);font-family:'Neucha',cursive;margin-right:3px;white-space:nowrap}
+.order-items .sum{font-family:'Neucha',cursive;white-space:nowrap;color:var(--ink-soft);font-size:15px}
+.order-note{margin:0 0 8px;font-family:'Neucha',cursive;font-size:14px;color:#a4432a;line-height:1.3}
+.order-total{display:flex;justify-content:space-between;align-items:baseline;font-family:'Neucha',cursive;font-size:18px;color:var(--burgundy);margin-bottom:10px}
+.order-total b{font-weight:400;font-size:21px}
+.order-actions{display:flex;gap:8px;flex-wrap:wrap}
+.order-actions .btn{flex:1 1 auto}
+.order-actions .btn[data-act="cancel"]{flex:0 0 auto}
+
+.archive-wrap{margin-top:24px;background:#fffaf0;border:1.5px solid rgba(199,154,63,.5);border-radius:16px;padding:16px 18px;box-shadow:0 12px 24px -20px rgba(59,10,20,.6)}
+.archive-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.archive-head h3{margin:0;font-family:'Caveat',cursive;font-weight:700;font-size:28px;line-height:1;color:var(--burgundy)}
+.archive-head span{font-family:'Neucha',cursive;font-size:14.5px;color:var(--ink-soft)}
+.archive-list{display:grid;gap:6px}
+.archive-item{display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap;padding:8px 10px;border-top:1px dashed rgba(59,10,20,.16);font-family:'Neucha',cursive;font-size:15px;color:var(--ink-soft)}
+.archive-item:first-child{border-top:none}
+.archive-item b{font-family:'Caveat',cursive;font-weight:700;font-size:23px;line-height:1;color:var(--wine);min-width:64px}
+.archive-item .a-state{font-size:13.5px;padding:2px 8px;border-radius:99px;background:rgba(63,122,74,.14);color:#2f5c38}
+.archive-item .a-state.cancel{background:rgba(122,27,40,.12);color:var(--wine)}
+.archive-item .a-total{color:var(--burgundy);margin-left:auto;white-space:nowrap}
+
+/* ---------- брони ---------- */
+.book-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fbtn{font-family:'Neucha',cursive;font-size:16px;line-height:1;padding:9px 14px;border-radius:99px;border:1.6px solid rgba(59,10,20,.25);background:rgba(255,250,240,.7);color:var(--wine);display:inline-flex;align-items:center;gap:7px;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.fbtn b{font-weight:400;font-size:13.5px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:inline-grid;place-items:center;background:rgba(122,27,40,.1);color:var(--wine)}
+.fbtn:hover{background:#fdf3df}
+.fbtn.on{background:linear-gradient(180deg,#8a2231,var(--wine) 60%,#64141f);color:#fbf1dc;border-color:var(--gold);box-shadow:3px 4px 0 rgba(59,10,20,.22)}
+.fbtn.on b{background:var(--gold);color:var(--burgundy)}
+.book-list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));align-items:start}
+.book-list .empty{grid-column:1/-1}
+.bk{--st:var(--gold);--st-soft:rgba(199,154,63,.16);position:relative;background:#fffaf0;border:1.5px solid rgba(59,10,20,.16);border-left:5px solid var(--st);border-radius:12px;padding:13px 15px 14px;box-shadow:0 8px 16px -14px rgba(59,10,20,.55);animation:orderIn .3s cubic-bezier(.2,.7,.2,1) both}
+.bk.st-new{--st:#b8862b;--st-soft:rgba(199,154,63,.18)}
+.bk.st-confirmed{--st:#3f7a4a;--st-soft:rgba(63,122,74,.16)}
+.bk.st-cancelled{--st:#8c7b72;--st-soft:rgba(92,83,74,.12);opacity:.8}
+.bk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.bk-name{font-family:'Caveat',cursive;font-weight:700;font-size:29px;line-height:1;color:var(--burgundy);overflow-wrap:anywhere}
+.bk-num{font-family:'Neucha',cursive;font-weight:400;font-size:15px;color:var(--ink-soft);white-space:nowrap}
+.bk-badge{font-family:'Neucha',cursive;font-size:13px;line-height:1;padding:4px 9px;border-radius:99px;background:var(--st-soft);color:var(--st);white-space:nowrap;flex:none}
+.bk-when{font-family:'Neucha',cursive;font-size:16px;color:var(--wine);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.bk-when span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.bk-meta{list-style:none;margin:10px 0 8px;padding:8px 0;border-top:1px dashed rgba(59,10,20,.18);border-bottom:1px dashed rgba(59,10,20,.18);display:grid;gap:4px;font-size:15px;line-height:1.3}
+.bk-meta li{display:flex;gap:8px}
+.bk-meta b{font-weight:400;color:var(--ink-soft);min-width:92px;flex:none;font-family:'Neucha',cursive;font-size:14.5px}
+.bk-note{margin:0 0 10px;font-family:'Neucha',cursive;font-size:14.5px;color:#a4432a;line-height:1.3}
+.bk-contact{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-family:'Neucha',cursive;font-size:16px}
+.bk-contact a{color:var(--wine);text-decoration:none;border-bottom:2px dashed rgba(122,27,40,.4)}
+.bk-contact a:hover{color:var(--burgundy)}
+.bk-actions{display:flex;gap:8px;flex-wrap:wrap}
+.bk-actions .btn{flex:1 1 auto}
+.bk-actions .btn[data-bact="delete"],.bk-actions .btn[data-bact="cancel"]{flex:0 0 auto}
+.bk-created{margin:8px 0 0;font-family:'Neucha',cursive;font-size:13px;color:var(--ink-soft)}
+
+/* ---------- регуляторы цены ---------- */
+.price-group{--cat:var(--wine);--cat-soft:rgba(122,27,40,.12);background:#fffaf0;border:1.5px solid rgba(59,10,20,.14);border-top:4px solid var(--cat);border-radius:16px;padding:16px 20px 10px;margin-bottom:16px;box-shadow:0 12px 24px -22px rgba(59,10,20,.55)}
+.price-group h3{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-family:'Caveat',cursive;font-weight:700;font-size:30px;line-height:1;color:var(--cat)}
+.price-group h3 .ico{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:50%;font-size:20px;line-height:1;background:radial-gradient(circle at 35% 30%,#fff 0 35%,var(--cat-soft) 100%);border:2px solid var(--cat);box-shadow:0 5px 10px -8px rgba(43,6,13,.6)}
+.price-group h3 .pg-count{margin-left:auto;font-family:'Neucha',cursive;font-size:14px;font-style:normal;color:var(--ink-soft);font-weight:400}
+.price-row{display:grid;grid-template-columns:minmax(220px,1.25fr) minmax(190px,1.35fr) 168px 118px;gap:12px 16px;align-items:center;padding:11px 0;border-top:1px dashed rgba(59,10,20,.16)}
+.p-name b{display:block;font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:16.5px;line-height:1.25;color:var(--ink)}
+.p-name small{display:block;font-family:'Neucha',cursive;font-size:13.5px;line-height:1.25;color:var(--ink-soft);margin-top:2px}
+.p-slider{display:flex;align-items:center;gap:7px}
+input[type="range"]{
+  -webkit-appearance:none;appearance:none;flex:1;min-width:60px;height:9px;border-radius:99px;border:none;padding:0;margin:0;
+  background:linear-gradient(90deg,var(--cat) 0 var(--pct,50%),rgba(59,10,20,.14) var(--pct,50%) 100%);
+  outline:none;cursor:pointer;
+}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 28%,var(--gold) 55%,#8a6520 100%);border:2px solid var(--burgundy);box-shadow:0 3px 7px rgba(59,10,20,.4);cursor:grab;transition:transform .15s ease}
+input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.12)}
+input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 28%,var(--gold) 55%,#8a6520 100%);border:2px solid var(--burgundy);box-shadow:0 3px 7px rgba(59,10,20,.4);cursor:grab}
+input[type="range"]::-moz-range-track{height:9px;border-radius:99px;background:transparent}
+.step-btn{width:30px;height:32px;flex:none;border-radius:9px;border:1.6px solid rgba(59,10,20,.3);background:#fffaf0;color:var(--wine);font-family:'Neucha',cursive;font-size:19px;line-height:1;display:inline-grid;place-items:center;padding:0;transition:background .15s ease,transform .1s ease}
+.step-btn:hover{background:var(--gold-pale)}
+.step-btn:active{transform:scale(.94)}
+.p-price{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.p-price input[type="number"]{
+  width:96px;height:38px;text-align:right;font-family:'Neucha',cursive;font-size:20px;line-height:1;color:var(--burgundy);
+  padding:6px 9px;border:1.6px solid rgba(59,10,20,.32);border-radius:9px;background:rgba(255,255,255,.75);
+  -moz-appearance:textfield;font-variant-numeric:tabular-nums;
+}
+.p-price input[type="number"]::-webkit-outer-spin-button,.p-price input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.p-price input[type="number"]:focus{outline:2px solid rgba(122,27,40,.4);outline-offset:1px;border-color:var(--wine)}
+.p-price .rub{font-family:'Neucha',cursive;font-size:18px;color:var(--burgundy)}
+.p-delta{display:flex;align-items:center;justify-content:flex-end;gap:7px;white-space:nowrap}
+.delta-txt{font-family:'Neucha',cursive;font-size:15px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.p-delta.up .delta-txt{color:#a4432a}
+.p-delta.down .delta-txt{color:#2f6a3c}
+.reset-one{width:28px;height:28px;flex:none;border-radius:50%;border:1.5px solid rgba(59,10,20,.25);background:#fffaf0;color:var(--wine);font-size:16px;line-height:1;display:inline-grid;place-items:center;padding:0;transition:background .15s ease,opacity .15s ease}
+.reset-one:hover:not(:disabled){background:var(--gold-pale)}
+.reset-one:disabled{opacity:.25;cursor:default}
+
+/* ---------- модалка нового заказа ---------- */
+.modal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(35,25,20,.62);backdrop-filter:blur(2px)}
+.modal-card{width:min(820px,100%);max-height:92vh;display:flex;flex-direction:column;background:var(--paper);border:2px solid var(--gold);border-radius:18px;box-shadow:0 30px 60px -24px #000;overflow:hidden;animation:modalIn .28s cubic-bezier(.2,.7,.2,1) both}
+@keyframes modalIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:linear-gradient(100deg,var(--burgundy-deep),var(--burgundy) 55%,#52101d);border-bottom:2px solid var(--gold);color:#f8ecd2}
+.modal-head h3{margin:0;font-family:'Caveat',cursive;font-weight:700;font-size:32px;line-height:1}
+.x{width:38px;height:38px;border-radius:50%;border:2px solid var(--gold);background:transparent;color:var(--gold-light);font-size:24px;line-height:1;display:grid;place-items:center;padding:0}
+.x:hover{background:rgba(230,202,138,.16)}
+.modal-body{padding:16px 20px 6px;overflow:auto}
+.fields{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:10px 14px;margin-bottom:12px}
+.fields label{display:flex;flex-direction:column;gap:4px;font-family:'Neucha',cursive;font-size:14px;color:var(--ink-soft);min-width:0}
+.fields input,.fields select{font-family:Georgia,'Times New Roman',serif;font-size:16px;color:var(--ink);background:rgba(255,255,255,.7);border:1.6px solid rgba(43,38,34,.35);border-radius:9px;padding:9px 11px;width:100%;min-width:0}
+.fields input:focus,.fields select:focus{outline:2px solid rgba(122,27,40,.4);outline-offset:1px;border-color:var(--wine)}
+.modal-menu{columns:2;column-gap:26px}
+.m-cat{break-inside:avoid;margin-bottom:12px;--cat:var(--wine)}
+.m-cat h4{margin:0 0 3px;font-family:'Caveat',cursive;font-weight:700;font-size:23px;line-height:1.1;color:var(--cat);display:flex;align-items:center;gap:7px}
+.m-row{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:9px;transition:background .15s ease}
+.m-row.on{background:rgba(199,154,63,.16)}
+.m-name{flex:1;font-size:14.5px;line-height:1.25}
+.m-price{font-family:'Neucha',cursive;font-size:15px;color:var(--wine);white-space:nowrap}
+.m-step{display:inline-flex;align-items:center;gap:5px;flex:none}
+.m-step b{min-width:18px;text-align:center;font-family:'Neucha',cursive;font-weight:400;font-size:16px;color:var(--burgundy)}
+.m-step .step-btn{width:27px;height:28px;font-size:17px}
+.modal-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 20px 14px;border-top:1.5px solid rgba(59,10,20,.16);background:#fbf4e4}
+.m-total{font-family:'Neucha',cursive;font-size:18px;color:var(--ink-soft)}
+.m-total b{font-weight:400;font-size:24px;color:var(--burgundy);margin-left:4px}
+.modal-btns{display:flex;gap:10px;flex-wrap:wrap}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:95;padding:11px 20px;border-radius:99px;background:var(--burgundy);color:var(--gold-light);border:2px solid var(--gold);font-family:'Neucha',cursive;font-size:16px;box-shadow:0 14px 28px -14px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+footer.admin-foot{margin-top:28px;padding-top:16px;border-top:1px dashed rgba(59,10,20,.22);font-family:'Neucha',cursive;font-size:14px;color:var(--ink-soft);line-height:1.4}
+footer.admin-foot b{font-weight:400;color:var(--wine)}
+
+/* ---------- хит недели ---------- */
+.hits-editor{display:grid;gap:12px}
+.hit-edit{background:#fffaf0;border:1.5px solid rgba(59,10,20,.16);border-left:5px solid var(--gold);border-radius:12px;padding:12px 14px 14px;box-shadow:0 8px 16px -14px rgba(59,10,20,.55)}
+.hit-edit-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-family:'Caveat',cursive;font-size:23px;line-height:1;color:var(--burgundy)}
+.hit-edit-btns{display:flex;gap:6px}
+.hit-edit-btns .btn{padding:7px 10px;font-size:15px}
+.hit-edit .fields{grid-template-columns:1.2fr 1fr .7fr 1.2fr;margin-bottom:0}
+.hit-edit .fields label{min-width:0}
+.hit-edit .fields textarea{font-family:Georgia,'Times New Roman',serif;font-size:16px;color:var(--ink);background:rgba(255,255,255,.7);border:1.6px solid rgba(43,38,34,.35);border-radius:9px;padding:9px 11px;width:100%;min-width:0;resize:vertical}
+.hit-edit .fields .full{grid-column:1/-1}
+.hit-photo-row{display:flex;gap:8px;align-items:center}
+.hit-photo-row input[type="text"]{flex:1;min-width:0}
+.hit-photo-row .hit-file{font-family:'Neucha',cursive;font-size:13px;color:var(--ink-soft);display:flex;flex-direction:column;gap:4px;flex:none;min-width:0}
+.hit-photo-row .hit-file input{max-width:150px;font-size:12.5px}
+.hit-thumb{width:46px;height:46px;object-fit:cover;border-radius:8px;border:1.5px solid rgba(199,154,63,.6);background:#e6dcc8;flex:none}
+/* ---------- бот ---------- */
+.bot-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-bottom:18px}
+.bot-card{background:#fffaf0;border:1.5px solid rgba(199,154,63,.55);border-radius:16px;padding:18px 20px;box-shadow:0 12px 24px -22px rgba(59,10,20,.55)}
+.bot-card h3{margin:0 0 8px;font-family:'Caveat',cursive;font-weight:700;font-size:30px;line-height:1;color:var(--burgundy)}
+.bot-field{display:flex;flex-direction:column;gap:5px;font-family:'Neucha',cursive;font-size:14.5px;color:var(--ink-soft);margin-top:10px}
+.bot-field input,.bot-field select{font-family:Georgia,'Times New Roman',serif;font-size:16px;color:var(--ink);background:rgba(255,255,255,.75);border:1.6px solid rgba(43,38,34,.35);border-radius:9px;padding:10px 12px;width:100%;min-width:0}
+.bot-steps{margin:8px 0 10px;padding-left:20px;font-family:'Neucha',cursive;font-size:15px;color:#413a33;line-height:1.45;display:grid;gap:7px}
+.bot-steps code{font-family:Consolas,monospace;font-size:13px;background:rgba(199,154,63,.16);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+.bot-log-title{margin:6px 0 10px;font-family:'Caveat',cursive;font-weight:700;font-size:30px;line-height:1;color:var(--burgundy)}
+.bot-log{display:grid;gap:8px}
+.bot-log-item{background:#fffaf0;border:1.5px solid rgba(59,10,20,.14);border-left:4px solid var(--wine);border-radius:10px;padding:10px 13px;box-shadow:0 6px 12px -12px rgba(59,10,20,.5)}
+.bot-log-item.is-max{border-left-color:var(--gold)}
+.bot-log-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:'Neucha',cursive;font-size:15px;color:var(--wine);margin-bottom:4px}
+.bot-log-head span{font-size:13.5px;color:var(--ink-soft);white-space:nowrap}
+.bot-log-item p{margin:0;font-family:'Neucha',cursive;font-size:14.5px;line-height:1.35;color:#413a33;white-space:pre-line;overflow-wrap:anywhere}
+
+/* ---------- адаптив ---------- */
+@media (max-width:1080px){
+  .bot-grid{grid-template-columns:1fr}
+  .hit-edit .fields{grid-template-columns:1fr 1fr}
+  .hit-edit .fields .full{grid-column:1/-1}
+  .price-row{grid-template-columns:minmax(200px,1.1fr) minmax(170px,1.2fr) 160px 100px;gap:10px 12px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .board-grid{grid-template-columns:1fr}
+  .price-row{grid-template-columns:1fr;gap:8px;padding:14px 0}
+  .p-slider{order:2}
+  .p-price{justify-content:flex-start;order:3}
+  .p-delta{justify-content:flex-start;order:4}
+  .p-delta .delta-txt{min-width:92px}
+  .fields{grid-template-columns:1fr 1fr}
+  .fields label:nth-child(3){grid-column:1/-1}
+  .modal-menu{columns:1}
+}
+@media (max-width:620px){
+  .wrap{width:min(1400px,100% - 24px)}
+  body{font-size:16px}
+  .brand-txt b{font-size:26px}
+  .brand img{width:44px;height:44px}
+  .clock span{display:none}
+  .clock b{font-size:20px}
+  .top-link{font-size:15px}
+  .tabs{gap:4px;overflow-x:auto}
+  .tab{font-size:22px;padding:9px 13px 10px}
+  .stats{gap:10px}
+  .stat{padding:10px 12px 10px 14px}
+  .stat b{font-size:28px}
+  .stat span{font-size:13px}
+  .btn{font-size:17px;padding:12px 16px}
+  .board-actions{width:100%}
+  .board-actions .btn{flex:1 1 auto}
+  .col{padding:12px 10px 14px}
+  .col-head h2{font-size:26px}
+  .price-group{padding:14px 12px 8px}
+  .price-group h3{font-size:26px}
+  .price-group h3 .ico{width:32px;height:32px;font-size:17px}
+  .modal{padding:8px}
+  .modal-card{max-height:96vh;border-radius:14px}
+  .modal-head{padding:12px 14px}
+  .modal-head h3{font-size:26px}
+  .modal-body{padding:12px 14px 4px}
+  .fields{grid-template-columns:1fr}
+  .modal-foot{padding:10px 14px 12px}
+  .modal-btns{width:100%}
+  .modal-btns .btn{flex:1 1 auto}
+}
+@media (max-width:440px){
+  .stat b{font-size:24px}
+  .stat{padding:9px 10px 9px 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+
+/* ---------- экран входа ---------- */
+body.auth-locked{overflow:hidden}
+.login-screen{
+  position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(620px 420px at 18% 12%, rgba(199,154,63,.18), transparent 70%),
+    radial-gradient(540px 400px at 88% 80%, rgba(122,27,40,.22), transparent 70%),
+    linear-gradient(150deg,#2b060d,var(--burgundy) 60%,#52101d);
+  background-attachment:fixed;padding:20px;
+}
+.login-card{
+  width:min(360px,100%);background:var(--paper);border:2px solid var(--gold);border-radius:22px;
+  padding:34px 28px 28px;box-shadow:0 24px 60px -20px rgba(0,0,0,.7),4px 6px 0 rgba(0,0,0,.35);
+  animation:loginIn .4s ease both;
+}
+@keyframes loginIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.login-logo{text-align:center;margin-bottom:10px}
+.login-logo img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:2px 3px 0 rgba(0,0,0,.3);transform:rotate(-3deg)}
+.login-title{font-family:'Marck',cursive;font-weight:400;font-size:34px;color:var(--burgundy);text-align:center;line-height:1.1}
+.login-sub{font-family:'Neucha',cursive;font-size:15px;color:var(--ink-soft);text-align:center;margin:2px 0 20px}
+.login-field{display:block;margin-bottom:14px}
+.login-field span{display:block;font-family:'Neucha',cursive;font-size:15px;color:var(--ink-soft);margin-bottom:5px}
+.login-field input{
+  width:100%;padding:11px 13px;font-family:'Neucha',cursive;font-size:18px;color:var(--ink);
+  background:#fffaf0;border:1.5px solid rgba(122,27,40,.4);border-radius:10px;outline:none;transition:border-color .2s ease;
+}
+.login-field input:focus{border-color:var(--gold)}
+.login-field input.bad{border-color:#c0392b}
+.login-err{color:#c0392b;font-family:'Neucha',cursive;font-size:14.5px;min-height:20px;text-align:center;margin:2px 0 6px}
+.login-btn{width:100%}
+.login-hint{font-family:'Neucha',cursive;font-size:13.5px;color:var(--ink-soft);text-align:center;margin-top:14px;line-height:1.35}
+.login-timeout{font-family:'Neucha',cursive;font-size:13.5px;color:#a67c2e;text-align:center;margin-top:8px;min-height:18px}
+</style>
+</head>
+<body class="auth-locked">
+<div class="login-screen" id="login-screen" role="dialog" aria-modal="true" aria-labelledby="login-title">
+  <form class="login-card" id="login-form" autocomplete="off" novalidate>
+    <div class="login-logo"><img src="__IMG_LOGO__" alt="" width="64" height="64"></div>
+    <div class="login-title" id="login-title">Юбилейный</div>
+    <div class="login-sub">вход в панель администратора</div>
+    <label class="login-field"><span>Логин</span>
+      <input id="login-user" type="text" autocomplete="username" placeholder="Логин">
+    </label>
+    <label class="login-field"><span>Пароль</span>
+      <input id="login-pass" type="password" autocomplete="current-password" placeholder="Пароль">
+    </label>
+    <p class="login-err" id="login-err"></p>
+    <button type="submit" class="btn login-btn" id="login-submit">Войти</button>
+    <p class="login-timeout" id="login-timeout"></p>
+    <p class="login-hint">Данные хранятся только в этом браузере. Для защиты от подбора — короткая пауза после неудачного ввода.</p>
+  </form>
+</div>
+<header class="top">
+  <div class="wrap top-bar">
+    <div class="brand">
+      <img src="__IMG_LOGO__" alt="Логотип ресторана «Юбилейный»" width="52" height="52">
+      <div class="brand-txt"><b>Юбилейный</b><span>панель администратора</span></div>
+    </div>
+    <div class="top-right">
+      <a class="top-link" href="__SITE_URL__" target="_blank" rel="noopener">Сайт ресторана ↗</a>
+      <button type="button" class="top-link" id="logout-btn" style="border:none;background:none;cursor:pointer">Выйти</button>
+      <div class="clock"><span id="clock-date"></span><b id="clock-time">--:--:--</b></div>
+    </div>
+  </div>
+  <div class="wrap tabs" role="tablist" aria-label="Разделы админ-панели">
+    <button type="button" class="tab on" role="tab" aria-selected="true" data-tab="orders">Табло заказов <em id="tab-orders-count">0</em></button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="bookings">Брони <em id="tab-bookings-count">0</em></button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="delivery">Доставка и баня <em id="tab-delivery-count">0</em></button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="prices">Регуляторы цены</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="hits">Хит недели</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="bot">Бот и уведомления</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ТАБЛО ЗАКАЗОВ -->
+  <section id="pane-orders" class="pane" aria-label="Табло заказов">
+    <div class="stats">
+      <div class="stat"><b id="stat-active">0</b><span>активных заказов</span></div>
+      <div class="stat"><b id="stat-ready">0</b><span>готовы к выдаче</span></div>
+      <div class="stat"><b id="stat-revenue">0 ₽</b><span>выручка за смену</span></div>
+      <div class="stat"><b id="stat-avg">0 ₽</b><span>средний чек</span></div>
+    </div>
+    <div class="board-bar">
+      <p class="hint">Двигайте заказ по статусам кнопками на карточке. Таймеры идут в реальном времени, просроченные заказы подсвечиваются.</p>
+      <div class="board-actions">
+        <button type="button" class="btn btn-ghost" id="btn-reset-orders" title="Вернуть демонстрационные заказы">Сбросить демо</button>
+        <button type="button" class="btn" id="btn-new-order">+ Новый заказ</button>
+      </div>
+    </div>
+    <div class="board-grid">
+      <div class="col" data-status="new">
+        <div class="col-head"><h2>Новые</h2><span class="col-count" id="count-new">0</span></div>
+        <div class="col-body" id="col-new"></div>
+      </div>
+      <div class="col" data-status="cooking">
+        <div class="col-head"><h2>Готовятся</h2><span class="col-count" id="count-cooking">0</span></div>
+        <div class="col-body" id="col-cooking"></div>
+      </div>
+      <div class="col" data-status="ready">
+        <div class="col-head"><h2>Готовы к выдаче</h2><span class="col-count" id="count-ready">0</span></div>
+        <div class="col-body" id="col-ready"></div>
+      </div>
+    </div>
+    <div class="archive-wrap">
+      <div class="archive-head"><h3>Выданы и отменены</h3><span id="archive-count"></span></div>
+      <div class="archive-list" id="archive-list"></div>
+    </div>
+  </section>
+
+  <!-- БРОНИ -->
+  <section id="pane-bookings" class="pane" aria-label="Брони" hidden>
+    <div class="stats">
+      <div class="stat"><b id="bk-new-count">0</b><span>новых заявок</span></div>
+      <div class="stat"><b id="bk-confirmed-count">0</b><span>подтверждено</span></div>
+      <div class="stat"><b id="bk-cancelled-count">0</b><span>отменено</span></div>
+      <div class="stat"><b id="bk-total">0</b><span>всего заявок</span></div>
+    </div>
+    <div class="board-bar">
+      <p class="hint">Заявки с формы брони сайта: подтвердите бронь или отмените. Телефон и WhatsApp гостя — прямо в карточке.</p>
+      <div class="board-actions">
+        <button type="button" class="btn btn-ghost" id="btn-export-bookings">Скачать брони CSV</button>
+      </div>
+    </div>
+    <div class="book-filter" role="group" aria-label="Фильтр броней">
+      <button type="button" class="fbtn on" data-bf="all">Все <b id="bf-all">0</b></button>
+      <button type="button" class="fbtn" data-bf="new">Новые <b id="bf-new">0</b></button>
+      <button type="button" class="fbtn" data-bf="confirmed">Подтверждённые <b id="bf-confirmed">0</b></button>
+      <button type="button" class="fbtn" data-bf="cancelled">Отменённые <b id="bf-cancelled">0</b></button>
+    </div>
+    <div class="book-list" id="bk-list"></div>
+  </section>
+
+  <!-- ДОСТАВКА И БАНЯ -->
+  <section id="pane-delivery" class="pane" aria-label="Доставка и баня" hidden>
+    <div class="stats">
+      <div class="stat"><b id="dlv-total">0</b><span>заявок на доставку</span></div>
+      <div class="stat"><b id="dlv-sum">0 ₽</b><span>сумма по корзинам</span></div>
+      <div class="stat"><b id="dlv-free">0</b><span>с бесплатной доставкой (≥ 3000 ₽)</span></div>
+      <div class="stat"><b id="bnya-total">0</b><span>заявок на баню</span></div>
+    </div>
+    <div class="board-bar">
+      <p class="hint">Заказы доставки с сайта (сохраняются в этом браузере) и заявки на баню из формы брони. Подтверждение и статусы бань — во вкладке «Брони» (у заявки в пожеланиях будет «Хочу баню…»).</p>
+      <div class="board-actions">
+        <button type="button" class="btn btn-ghost" id="btn-export-delivery">Скачать доставку CSV</button>
+      </div>
+    </div>
+    <div class="book-list" id="dlv-list"></div>
+    <h3 class="bot-log-title" style="margin-top:22px">Заявки на баню <small style="font-size:15px;font-family:'Neucha',cursive;color:var(--ink-soft)">— приходят через форму брони</small></h3>
+    <div class="book-list" id="banya-list"></div>
+  </section>
+
+  <!-- РЕГУЛЯТОРЫ ЦЕНЫ -->
+  <section id="pane-prices" class="pane" aria-label="Регуляторы цены" hidden>
+    <div class="stats">
+      <div class="stat"><b id="p-avg">0 ₽</b><span>средняя цена блюда</span></div>
+      <div class="stat"><b id="p-changed">0</b><span>изменённых позиций</span></div>
+      <div class="stat"><b id="p-range">—</b><span>диапазон цен</span></div>
+      <div class="stat"><b id="p-delta">0%</b><span>к базовым ценам</span></div>
+    </div>
+    <div class="board-bar">
+      <p class="hint">Двигайте ползунок или вводите цену — меню на сайте и новые заказы сразу берут новые цены. Изменения сохраняются в этом браузере.</p>
+      <div class="board-actions">
+        <a class="btn btn-ghost" href="__SITE_URL__#menu" target="_blank" rel="noopener">Открыть меню на сайте ↗</a>
+        <button type="button" class="btn btn-ghost" id="btn-export-prices">Скачать прайс</button>
+        <button type="button" class="btn btn-ghost" id="btn-reset-prices">Сбросить все цены</button>
+      </div>
+    </div>
+    <div id="price-groups"></div>
+  </section>
+
+  <!-- ХИТ НЕДЕЛИ -->
+  <section id="pane-hits" class="pane" aria-label="Хит недели" hidden>
+    <div class="board-bar">
+      <p class="hint">Настройте блок «Хит недели» на сайте: название, описание, цена, фото и бейдж. «Сохранить» обновит сайт в этом же браузере; «Скачать JSON» — файл для публикации/передачи (можно вставить в index.html). Кнопки ↑ ↓ меняют порядок, ✕ удаляет позицию.</p>
+      <div class="board-actions">
+        <button type="button" class="btn" id="hit-add">+ Добавить позицию</button>
+        <button type="button" class="btn" id="hit-save">Сохранить</button>
+        <button type="button" class="btn btn-ghost" id="hit-export">Скачать JSON</button>
+        <button type="button" class="btn btn-ghost" id="hit-reset">Сбросить к стандартным</button>
+      </div>
+    </div>
+    <div class="hits-editor" id="hits-editor"></div>
+    <p class="hint" id="hits-status"></p>
+  </section>
+
+  <!-- БОТ И УВЕДОМЛЕНИЯ -->
+  <section id="pane-bot" class="pane" aria-label="Бот и уведомления" hidden>
+    <div class="bot-grid">
+      <div class="bot-card">
+        <h3>Telegram-бот уведомлений</h3>
+        <p class="hint">При каждой новой заявке с сайта (бронь стола, предзаказ блюда, заказ доставки) бот отправляет сообщение администратору ресторана. Пока токен и chat-id не заданы — работает демо-режим: уведомления только пишутся в журнал ниже.</p>
+        <label class="bot-field">Токен бота
+          <input id="bot-token" type="text" placeholder="123456789:AA... (получите у @BotFather)" autocomplete="off">
+        </label>
+        <label class="bot-field">chat-id получателя
+          <input id="bot-chat" type="text" placeholder="например, 123456789" autocomplete="off">
+        </label>
+        <label class="bot-field">Режим
+          <select id="bot-mode">
+            <option value="demo">Демо — имитация отправки (заглушка)</option>
+            <option value="telegram">Боевой — реальная отправка через Telegram Bot API</option>
+          </select>
+        </label>
+        <div class="board-actions" style="margin-top:12px">
+          <button type="button" class="btn" id="bot-save">Сохранить настройки</button>
+          <button type="button" class="btn btn-ghost" id="bot-test">Отправить тестовое сообщение</button>
+        </div>
+        <p class="hint" id="bot-status"></p>
+      </div>
+      <div class="bot-card">
+        <h3>Как подключить</h3>
+        <ol class="bot-steps">
+          <li>В Telegram откройте <b>@BotFather</b>, отправьте <code>/newbot</code>, придумайте имя и получите <b>токен</b>.</li>
+          <li>Напишите своему боту любое сообщение (например, «привет») — бот должен начать диалог.</li>
+          <li>Узнайте <b>chat-id</b>: откройте в браузере <code>https://api.telegram.org/bot&lt;ТОКЕН&gt;/getUpdates</code> и найдите <code>chat.id</code> (или напишите боту @userinfobot).</li>
+          <li>Вставьте токен и chat-id выше, выберите режим «Боевой» и нажмите «Отправить тестовое сообщение».</li>
+        </ol>
+        <p class="hint">Важно для продакшена: при реальной отправке токен хранится в браузере (localStorage) и виден в исходниках страницы. Для публичного сайта лучше вынести отправку на сервер/облачную функцию или готовый сервис форм — иначе токен может увидеть любой посетитель. Демо-режим безопасен: ничего не отправляется за пределы браузера.</p>
+      </div>
+    </div>
+    <div class="bot-grid">
+      <div class="bot-card">
+        <h3>Мессенджер MAX — уведомления</h3>
+        <p class="hint">При каждой новой заявке с сайта (бронь стола, предзаказ блюда, заказ доставки) бот в мессенджере MAX отправит сообщение на контакт <b>+7 903 388 36 70</b>. Пока токен не задан — работает демо-режим: уведомления пишутся в журнал ниже. MAX API отправляет сообщения по <b>user_id</b> или <b>chat_id</b> получателя (номер телефона API не принимает) — как узнать свой ID, смотрите справа.</p>
+        <label class="bot-field">Токен бота MAX
+          <input id="maxbot-token" type="text" placeholder="токен из раздела «Чат-боты» на business.max.ru" autocomplete="off">
+        </label>
+        <label class="bot-field">user_id получателя
+          <input id="maxbot-user" type="text" inputmode="numeric" placeholder="например, 123456789 (ID в MAX)" autocomplete="off">
+        </label>
+        <label class="bot-field">chat_id (необязательно — вместо user_id)
+          <input id="maxbot-chat" type="text" inputmode="numeric" placeholder="для группового чата или канала" autocomplete="off">
+        </label>
+        <label class="bot-field">Режим
+          <select id="maxbot-mode">
+            <option value="demo">Демо — имитация отправки (заглушка)</option>
+            <option value="max">Боевой — реальная отправка через MAX Bot API</option>
+          </select>
+        </label>
+        <div class="board-actions" style="margin-top:12px">
+          <button type="button" class="btn" id="maxbot-save">Сохранить настройки MAX</button>
+          <button type="button" class="btn btn-ghost" id="maxbot-test">Отправить тестовое сообщение</button>
+        </div>
+        <p class="hint" id="maxbot-status"></p>
+      </div>
+      <div class="bot-card">
+        <h3>Как подключить MAX</h3>
+        <ol class="bot-steps">
+          <li>Зайдите на <b>business.max.ru</b> (или в бот «MAX для бизнеса» в мессенджере) в раздел <b>«Чат-боты»</b> и создайте бота — скопируйте его <b>токен</b>.</li>
+          <li>С аккаунта <b>+7 903 388 36 70</b> откройте своего бота в MAX и напишите ему любое сообщение (например, «привет») — так бот получит ваш <b>user_id</b>.</li>
+          <li>Узнайте <b>user_id</b>: откройте <code>https://platform-api2.max.ru/updates</code> с заголовком <code>Authorization: &lt;ТОКЕН&gt;</code> и найдите <code>user.user_id</code> (или <code>message.sender.user_id</code>).</li>
+          <li>Вставьте токен и user_id выше, выберите режим «Боевой» и нажмите «Отправить тестовое сообщение».</li>
+        </ol>
+        <p class="hint">Важно: запросы идут на домен <b>platform-api2.max.ru</b>, TLS-сертификат у него особый (Минцифры). Браузер на Windows/Android обычно его принимает, но на части устройств/браузеров может показать предупреждение «сертификат не доверенный» — тогда установите сертификат Минцифры (gosuslugi.ru/crt). Токен хранится в браузере (localStorage) и виден в исходниках — как и у Telegram; для боевой защиты лучше вынести отправку на сервер.</p>
+      </div>
+    </div>
+    <div class="bot-card" style="margin-bottom:18px">
+      <h3>Яндекс.Метрика</h3>
+      <p class="hint">Укажите номер счётчика из Яндекс.Метрики — сайт в этом браузере начнёт отправлять статистику и цели: <code>booking</code> (бронь), <code>delivery</code> (заказ доставки), <code>whatsapp_click</code> и <code>phone_click</code>.</p>
+      <label class="bot-field" style="max-width:340px">Номер счётчика
+        <input id="metric-id" type="text" inputmode="numeric" placeholder="например, 12345678" autocomplete="off">
+      </label>
+      <div class="board-actions" style="margin-top:12px">
+        <button type="button" class="btn" id="metric-save">Сохранить счётчик</button>
+      </div>
+      <p class="hint" id="metric-status"></p>
+    </div>
+    <h3 class="bot-log-title">Журнал уведомлений</h3>
+    <div id="bot-log" class="bot-log"></div>
+  </section>
+
+  <footer class="admin-foot">
+    <b>Как это устроено:</b> страница статическая, данные хранятся локально в вашем браузере. Вкладка «Брони» показывает заявки с формы бронирования сайта, а «Регуляторы цены» связаны с меню сайта — откройте сайт и админку в двух вкладках этого браузера, и они увидят друг друга сразу. Для общей работы с разных устройств потребуется сервер.
+  </footer>
+</main>
+
+<!-- МОДАЛКА НОВОГО ЗАКАЗА -->
+<div class="modal" id="order-modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <h3 id="modal-title">Новый заказ</h3>
+      <button type="button" class="x" id="modal-close" aria-label="Закрыть">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="fields">
+        <label>Зона
+          <select id="m-zone">
+            <option>Зал</option>
+            <option>Сад / беседка</option>
+            <option>Летняя веранда</option>
+            <option>Навынос</option>
+            <option>Доставка</option>
+          </select>
+        </label>
+        <label>Столик или имя
+          <input id="m-place" type="text" placeholder="столик 5 / гость" maxlength="40">
+        </label>
+        <label>Пожелание
+          <input id="m-comment" type="text" placeholder="без лука, детская тарелка…" maxlength="80">
+        </label>
+      </div>
+      <div class="modal-menu" id="m-menu"></div>
+    </div>
+    <div class="modal-foot">
+      <div class="m-total">Итого:<b id="m-total">0 ₽</b></div>
+      <div class="modal-btns">
+        <button type="button" class="btn btn-ghost" id="modal-cancel">Отмена</button>
+        <button type="button" class="btn" id="modal-create" disabled>Создать заказ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- хранилище ---------- */
+  var PKEY = 'yubileyny_prices_v1';
+  var OKEY = 'yubileyny_orders_v1';
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function escAttr(s) { return esc(s); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+
+  /* ---------- меню и базовые цены ---------- */
+  var CATS = [
+    { id: 'salads', title: 'Салаты', ico: '🥗', color: '#3f6b46', soft: 'rgba(76,107,78,.14)', items: [
+      { name: 'Салат «Юбилейный»', base: 850, sub: '220 г · фирменный' },
+      { name: 'Салат «Тёщин язык»', base: 720, sub: '220 г · язык, болгарский перец, огурец, сыр ламбер, майонез' },
+      { name: 'Салат с хрустящими баклажанами', base: 700, sub: '220 г' },
+      { name: 'Салат «Нубар»', base: 750, sub: 'телятина, куриное филе, язык, грецкий орех, майонез' },
+      { name: 'Салат «Инджи»', base: 780, sub: 'телятина, болгарский перец, маринованный огурец, морковь по-корейски, зелень' }
+    ] },
+    { id: 'soups', title: 'Первые блюда', ico: '🍜', color: '#8a5a1e', soft: 'rgba(138,90,30,.14)', items: [
+      { name: 'Уха по-царски', base: 620, sub: '300 г · предзаказ — за сутки' },
+      { name: 'Грибной суп', base: 460, sub: '300 г' },
+      { name: 'Суп «Мерджимек»', base: 350, sub: '300 г' },
+      { name: 'Суп «Харчо»', base: 550, sub: '300 г' },
+      { name: 'Суп «Солянка сборная»', base: 520, sub: '300 г' },
+      { name: 'Суп «Борщ»', base: 450, sub: '300 г' },
+      { name: 'Суп куриный', base: 380, sub: '300 г' }
+    ] },
+    { id: 'grill', title: 'Блюда на мангале', ico: '🔥', color: '#a4432a', soft: 'rgba(196,90,54,.14)', items: [
+      { name: 'Ассорти шашлыка', base: 650, sub: 'с мангала' },
+      { name: 'Шашлык из баранины', base: 900, sub: '200 г · Мясо из деревни!' },
+      { name: 'Шашлык из говяжьей вырезки', base: 1200, sub: '200 г' },
+      { name: 'Шашлык из свинины', base: 650, sub: '200 г' },
+      { name: 'Шашлык перепелиный', base: 550, sub: '1 шт.' },
+      { name: 'Курица люля-кебаб', base: 550, sub: '200 г' },
+      { name: 'Баранина люля-кебаб', base: 620, sub: '180 г' },
+      { name: 'Печень в сале', base: 850, sub: '180 г' },
+      { name: 'Форель-стейк', base: 600, sub: '100 г' },
+      { name: 'Дорадо', base: 1000, sub: 'с мангала' }
+    ] },
+    { id: 'fish', title: 'Рыба', ico: '🐟', color: '#2f6074', soft: 'rgba(47,96,116,.14)', items: [
+      { name: 'Сёмга в кисло-сладком соусе', base: 920, sub: '' },
+      { name: 'Форель с овощами', base: 1250, sub: '' },
+      { name: 'Треска по-арабски', base: 890, sub: '' }
+    ] },
+    { id: 'hot', title: 'Горячее и вторые блюда', ico: '🍲', color: '#9a6a1c', soft: 'rgba(199,154,63,.2)', items: [
+      { name: 'Нар Говурма', base: 830, sub: 'мясо ягнёнка, красный лук, вишня, гранат' },
+      { name: 'Пирамида Хеопса', base: 970, sub: 'филе форели, баклажан, помидор, сыр' },
+      { name: 'Медальон по-бакински', base: 1250, sub: '' },
+      { name: 'Голубая лагуна от шефа', base: 1070, sub: '' },
+      { name: 'Шах-плов', base: 2300, sub: '1 кг · предзаказ — за сутки' }
+    ] },
+    { id: 'snacks', title: 'Горячие закуски', ico: '🥘', color: '#7a1b28', soft: 'rgba(122,27,40,.12)', items: [
+      { name: 'Мидии, запечённые с сыром', base: 820, sub: '' },
+      { name: 'Мидии по рецепту от шефа', base: 780, sub: '' }
+    ] }
+  ];
+
+  var ALL = [];
+  var DISH = {};
+  CATS.forEach(function (c) {
+    c.items.forEach(function (it) {
+      it.cat = c;
+      ALL.push(it);
+      DISH[it.name] = it;
+    });
+  });
+
+  var BASE_PRICES = {};
+  ALL.forEach(function (d) { BASE_PRICES[d.name] = d.base; });
+
+  function bounds(base) {
+    var min = Math.max(50, Math.round(base * 0.5 / 10) * 10);
+    var max = Math.round(base * 2 / 10) * 10;
+    return { min: min, max: max };
+  }
+
+  var prices = {};
+  function loadPrices() {
+    var out = {};
+    ALL.forEach(function (d) { out[d.name] = d.base; });
+    try {
+      var raw = JSON.parse(lsGet(PKEY) || 'null');
+      if (raw && raw.prices) {
+        ALL.forEach(function (d) {
+          var v = Number(raw.prices[d.name]);
+          if (isFinite(v) && v > 0) {
+            var b = bounds(d.base);
+            v = Math.round(v / 10) * 10;
+            out[d.name] = Math.max(b.min, Math.min(b.max, v));
+          }
+        });
+      }
+    } catch (e) {}
+    return out;
+  }
+  function savePrices() {
+    lsSet(PKEY, JSON.stringify({ updatedAt: Date.now(), prices: prices }));
+  }
+  prices = loadPrices();
+
+  /* ---------- заказы ---------- */
+  var orders = [];
+  var orderSeq = 1027;
+
+  function seedOrders() {
+    var now = Date.now();
+    function it(name, qty) {
+      var d = DISH[name];
+      return { name: name, qty: qty, price: d ? d.base : 0 };
+    }
+    function mk(no, status, zone, place, comment, createdAgoMin, updatedAgoMin, items) {
+      var o = {
+        no: no, status: status, zone: zone, place: place, comment: comment,
+        createdAt: now - createdAgoMin * 60000,
+        updatedAt: now - updatedAgoMin * 60000,
+        items: items
+      };
+      if (status === 'served') o.servedAt = now - updatedAgoMin * 60000;
+      o.total = items.reduce(function (s, x) { return s + x.price * x.qty; }, 0);
+      return o;
+    }
+    return {
+      seq: 1027,
+      orders: [
+        mk(1026, 'new', 'Зал', 'столик 5', '', 2.5, 2.5, [it('Салат «Юбилейный»', 1), it('Форель с овощами', 1), it('Салат «Нубар»', 1)]),
+        mk(1025, 'cooking', 'Сад / беседка', 'беседка 2', 'шашлык без лука', 9, 5, [it('Ассорти шашлыка', 1), it('Салат «Тёщин язык»', 2), it('Дорадо', 1)]),
+        mk(1024, 'ready', 'Летняя веранда', 'столик 8', '', 14, 2, [it('Пирамида Хеопса', 1), it('Медальон по-бакински', 1), it('Салат с хрустящими баклажанами', 1)]),
+        mk(1023, 'served', 'Навынос', 'Ильдар', '', 42, 20, [it('Салат «Инджи»', 1), it('Треска по-арабски', 1)])
+      ]
+    };
+  }
+
+  function loadOrders() {
+    try {
+      var raw = JSON.parse(lsGet(OKEY) || 'null');
+      if (raw && Array.isArray(raw.orders) && typeof raw.seq === 'number') {
+        orders = raw.orders;
+        orderSeq = raw.seq;
+        return;
+      }
+    } catch (e) {}
+    var seed = seedOrders();
+    orders = seed.orders;
+    orderSeq = seed.seq;
+    saveOrders();
+  }
+  function saveOrders() {
+    lsSet(OKEY, JSON.stringify({ seq: orderSeq, orders: orders }));
+  }
+  loadOrders();
+
+  /* ---------- элементы ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var STATUS_LABEL = { new: 'Новый', cooking: 'Готовится', ready: 'Готов', served: 'Выдан', cancelled: 'Отменён' };
+  var URGENT = { new: 8 * 60000, cooking: 15 * 60000, ready: 10 * 60000 };
+  var EMPTY_TEXT = {
+    new: 'Новых заказов пока нет. Нажмите «+ Новый заказ», чтобы добавить.',
+    cooking: 'Пока ничего не готовится.',
+    ready: 'Готовые блюда появятся здесь.'
+  };
+
+  function fmtElapsed(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var m = Math.floor(s / 60), ss = s % 60;
+    if (m >= 60) { var h = Math.floor(m / 60); m = m % 60; return h + ':' + pad(m) + ':' + pad(ss); }
+    return pad(m) + ':' + pad(ss);
+  }
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function orderCard(o) {
+    var itemsHtml = o.items.map(function (it) {
+      return '<li><span><span class="qty">' + it.qty + ' ×</span>' + esc(it.name) + '</span><span class="sum">' + fmt(it.price * it.qty) + ' ₽</span></li>';
+    }).join('');
+    var zone = esc(o.zone + (o.place ? ' · ' + o.place : ''));
+    var nextLabel = o.status === 'new' ? 'Начать готовить' : (o.status === 'cooking' ? 'Готов к выдаче' : 'Выдан гостю');
+    return '<article class="order" data-no="' + o.no + '" data-status="' + o.status + '" data-created="' + o.createdAt + '">'
+      + '<div class="order-head"><div><div class="order-num">#' + o.no + '</div><div class="order-zone">' + zone + '</div></div>'
+      + '<div class="order-timer">⏱ <span class="timer">' + fmtElapsed(Date.now() - o.createdAt) + '</span></div></div>'
+      + '<ul class="order-items">' + itemsHtml + '</ul>'
+      + (o.comment ? '<p class="order-note">✎ ' + esc(o.comment) + '</p>' : '')
+      + '<div class="order-total"><span>Итого</span><b>' + fmt(o.total) + ' ₽</b></div>'
+      + '<div class="order-actions"><button type="button" class="btn sm" data-act="next">' + nextLabel + ' →</button>'
+      + '<button type="button" class="btn btn-ghost sm" data-act="cancel" aria-label="Отменить заказ" title="Отменить заказ">✕</button></div>'
+      + '</article>';
+  }
+
+  function renderOrders() {
+    var buckets = { 'new': [], 'cooking': [], 'ready': [] };
+    var archive = [];
+    orders.forEach(function (o) {
+      if (buckets[o.status]) buckets[o.status].push(o);
+      else archive.push(o);
+    });
+    ['new', 'cooking', 'ready'].forEach(function (st) {
+      var list = buckets[st].slice().sort(function (a, b) { return a.createdAt - b.createdAt; });
+      var el = $('col-' + st);
+      el.innerHTML = list.length ? list.map(orderCard).join('') : '<p class="empty">' + EMPTY_TEXT[st] + '</p>';
+      $('count-' + st).textContent = list.length;
+    });
+    archive.sort(function (a, b) { return (b.servedAt || b.updatedAt) - (a.servedAt || a.updatedAt); });
+    var arch = $('archive-list');
+    if (!archive.length) {
+      arch.innerHTML = '<p class="empty">Архив пуст — сюда попадут выданные и отменённые заказы.</p>';
+    } else {
+      arch.innerHTML = archive.map(function (o) {
+        var cnt = o.items.reduce(function (s, x) { return s + x.qty; }, 0);
+        var state = o.status === 'cancelled' ? '<span class="a-state cancel">отменён</span>' : '<span class="a-state">выдан в ' + fmtTime(o.servedAt || o.updatedAt) + '</span>';
+        return '<div class="archive-item"><b>#' + o.no + '</b>' + state + '<span>' + esc(o.zone + (o.place ? ' · ' + o.place : '')) + '</span>'
+          + '<span>' + cnt + ' поз.</span><span class="a-total">' + fmt(o.total) + ' ₽</span></div>';
+      }).join('');
+    }
+    $('archive-count').textContent = archive.length ? archive.length + ' шт.' : '';
+
+    var active = buckets.new.length + buckets.cooking.length + buckets.ready.length;
+    $('stat-active').textContent = active;
+    $('stat-ready').textContent = buckets.ready.length;
+    $('tab-orders-count').textContent = active;
+
+    var served = orders.filter(function (o) { return o.status === 'served'; });
+    var revenue = served.reduce(function (s, o) { return s + o.total; }, 0);
+    $('stat-revenue').textContent = fmt(revenue) + ' ₽';
+    $('stat-avg').textContent = fmt(served.length ? revenue / served.length : 0) + ' ₽';
+
+    tick();
+  }
+
+  function tick() {
+    var now = Date.now();
+    var cards = document.querySelectorAll('.order[data-created]');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var status = card.getAttribute('data-status');
+      var elapsed = now - Number(card.getAttribute('data-created'));
+      var t = card.querySelector('.timer');
+      if (t) t.textContent = fmtElapsed(elapsed);
+      var lim = URGENT[status] || 1e9;
+      card.classList.toggle('urgent', elapsed > lim);
+    }
+    updateClock(now);
+  }
+
+  function updateClock(now) {
+    var d = new Date(now || Date.now());
+    var dateEl = $('clock-date');
+    if (dateEl) {
+      try {
+        dateEl.textContent = d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
+      } catch (e) {
+        dateEl.textContent = pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear();
+      }
+    }
+    var timeEl = $('clock-time');
+    if (timeEl) timeEl.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+
+  /* ---------- брони ---------- */
+  var BKEY = 'yubileyny_bookings_v1';
+  var bookings = [];
+  var bkFilter = 'all';
+
+  function loadBookings() {
+    var list = [];
+    try {
+      var raw = JSON.parse(lsGet(BKEY) || '[]');
+      if (Array.isArray(raw)) list = raw;
+      else if (raw && Array.isArray(raw.bookings)) list = raw.bookings;
+    } catch (e) {}
+    bookings = [];
+    list.forEach(function (b) {
+      if (!b || typeof b !== 'object') return;
+      bookings.push({
+        id: String(b.id || ('b' + (b.createdAt || Date.now()) + Math.floor(Math.random() * 10000))),
+        number: String(b.number || ''),
+        createdAt: Number(b.createdAt) || Date.now(),
+        name: String(b.name || ''),
+        phone: String(b.phone || ''),
+        date: String(b.date || ''),
+        time: String(b.time || ''),
+        guests: String(b.guests == null ? '' : b.guests),
+        seat: String(b.seat || ''),
+        occasion: String(b.occasion || ''),
+        note: String(b.note || ''),
+        status: (b.status === 'confirmed' || b.status === 'cancelled') ? b.status : 'new'
+      });
+    });
+  }
+  function saveBookings() {
+    lsSet(BKEY, JSON.stringify(bookings));
+  }
+
+  function fmtBookDate(iso) {
+    if (!iso) return '';
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!m) return iso;
+    try {
+      var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + (m[1] !== String(new Date().getFullYear()) ? ' ' + m[1] : '');
+    } catch (e) { return m[3] + '.' + m[2] + '.' + m[1]; }
+  }
+  function fmtCreated(ts) {
+    var d = new Date(ts);
+    var today = new Date();
+    var same = d.toDateString() === today.toDateString();
+    if (same) return 'сегодня, ' + fmtTime(ts);
+    return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear() + ', ' + fmtTime(ts);
+  }
+  function phoneDigits(p) {
+    var d = String(p || '').replace(/\D/g, '');
+    if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
+    if (d.length === 10 && d[0] === '9') d = '7' + d;
+    return d;
+  }
+
+  function bookingGuestWaText(b, confirmed) {
+    var txt = 'Здравствуйте, ' + (b.name || 'гость') + '! Это ресторан «Юбилейный». ';
+    txt += confirmed ? 'Ваша бронь' : 'Ваша заявка на бронь';
+    if (b.number) txt += ' № ' + b.number;
+    var det = [];
+    if (b.date) det.push(fmtBookDate(b.date));
+    if (b.time) det.push('в ' + b.time);
+    if (det.length) txt += ' на ' + det.join(' ');
+    if (b.guests) txt += ', гостей: ' + b.guests;
+    if (b.seat) txt += ', место: ' + b.seat;
+    txt += confirmed
+      ? ' — подтверждена. Ждём вас! Адрес: Красноармейская ул., 13, Бугульма.'
+      : ' — принята. Администратор подтвердит её в ближайшее время.';
+    return txt;
+  }
+
+  function bookingCard(b) {
+    var st = b.status;
+    var badge = st === 'confirmed' ? 'Подтверждена' : (st === 'cancelled' ? 'Отменена' : 'Новая');
+    var when = [];
+    if (b.date) when.push('📅 ' + esc(fmtBookDate(b.date)));
+    if (b.time) when.push('🕒 ' + esc(b.time));
+    if (b.guests) when.push('👥 ' + esc(b.guests) + (Number(b.guests) > 1 ? ' гостя' : ' гость'));
+    var meta = '';
+    if (b.seat) meta += '<li><b>Где сесть</b><span>' + esc(b.seat) + '</span></li>';
+    if (b.occasion) meta += '<li><b>Повод</b><span>' + esc(b.occasion) + '</span></li>';
+    var digits = phoneDigits(b.phone);
+    var contact = '';
+    if (digits) {
+      var wa = 'https://wa.me/' + digits + '?text=' + encodeURIComponent(bookingGuestWaText(b, st === 'confirmed'));
+      contact += '<div class="bk-contact"><a href="tel:+' + escAttr(digits) + '">' + esc(b.phone) + '</a>'
+        + '<a href="' + wa + '" target="_blank" rel="noopener">WhatsApp ↗</a></div>';
+    }
+    var actions = '';
+    if (st === 'new') {
+      actions = '<button type="button" class="btn sm" data-bact="confirm" title="Подтвердить бронь и открыть WhatsApp гостю">Подтвердить и написать гостю</button>'
+        + '<button type="button" class="btn btn-ghost sm" data-bact="cancel" title="Отменить бронь">Отменить</button>';
+    } else if (st === 'confirmed') {
+      actions = '<button type="button" class="btn btn-ghost sm" data-bact="cancel">Отменить</button>'
+        + '<button type="button" class="btn btn-ghost sm" data-bact="reopen">В новые</button>';
+    } else {
+      actions = '<button type="button" class="btn btn-ghost sm" data-bact="reopen">В новые</button>'
+        + '<button type="button" class="btn btn-ghost sm" data-bact="delete" title="Удалить заявку">✕</button>';
+    }
+    return '<article class="bk st-' + st + '" data-bkid="' + escAttr(b.id) + '">'
+      + '<div class="bk-head"><div class="bk-name">' + esc(b.name || 'Без имени') + (b.number ? ' <span class="bk-num">№ ' + esc(b.number) + '</span>' : '') + '</div><span class="bk-badge">' + badge + '</span></div>'
+      + (when.length ? '<div class="bk-when">' + when.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>' : '')
+      + (meta ? '<ul class="bk-meta">' + meta + '</ul>' : '')
+      + (b.note ? '<p class="bk-note">✎ ' + esc(b.note) + '</p>' : '')
+      + contact
+      + '<div class="bk-actions">' + actions + '</div>'
+      + '<p class="bk-created">заявка от ' + esc(fmtCreated(b.createdAt)) + '</p>'
+      + '</article>';
+  }
+
+  function renderBookings() {
+    loadBookings();
+    var counts = { all: bookings.length, 'new': 0, confirmed: 0, cancelled: 0 };
+    bookings.forEach(function (b) { counts[b.status]++; });
+    $('bk-new-count').textContent = counts['new'];
+    $('bk-confirmed-count').textContent = counts.confirmed;
+    $('bk-cancelled-count').textContent = counts.cancelled;
+    $('bk-total').textContent = counts.all;
+    $('tab-bookings-count').textContent = counts['new'];
+    ['all', 'new', 'confirmed', 'cancelled'].forEach(function (k) {
+      var el = $('bf-' + k);
+      if (el) el.textContent = counts[k];
+    });
+    document.querySelectorAll('.fbtn').forEach(function (btn) {
+      btn.classList.toggle('on', btn.getAttribute('data-bf') === bkFilter);
+    });
+    var list = bookings.slice().sort(function (a, b) { return b.createdAt - a.createdAt; });
+    if (bkFilter !== 'all') list = list.filter(function (b) { return b.status === bkFilter; });
+    var host = $('bk-list');
+    if (!list.length) {
+      host.innerHTML = '<p class="empty">' + (bookings.length
+        ? 'В этом фильтре заявок нет.'
+        : 'Заявок пока нет. Когда гость заполнит форму «Забронировать» на сайте (в этом браузере), бронь появится здесь.') + '</p>';
+      return;
+    }
+    host.innerHTML = list.map(bookingCard).join('');
+  }
+
+  document.querySelectorAll('.fbtn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      bkFilter = btn.getAttribute('data-bf');
+      renderBookings();
+    });
+  });
+
+  $('bk-list').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-bact]') : null;
+    if (!btn) return;
+    var card = btn.closest('.bk');
+    if (!card) return;
+    var id = card.getAttribute('data-bkid');
+    var b = null;
+    for (var i = 0; i < bookings.length; i++) if (bookings[i].id === id) { b = bookings[i]; break; }
+    if (!b) return;
+    var act = btn.getAttribute('data-bact');
+    if (act === 'delete') {
+      if (!window.confirm('Удалить заявку от ' + (b.name || 'гостя') + '?')) return;
+      bookings = bookings.filter(function (x) { return x.id !== id; });
+      saveBookings();
+      renderBookings();
+      toast('Заявка удалена');
+      return;
+    }
+    if (act === 'cancel') {
+      if (!window.confirm('Отменить бронь от ' + (b.name || 'гостя') + '?')) return;
+      b.status = 'cancelled';
+      saveBookings();
+      renderBookings();
+      toast('Бронь отменена');
+      return;
+    }
+    if (act === 'confirm') {
+      b.status = 'confirmed';
+      saveBookings();
+      renderBookings();
+      var dg = phoneDigits(b.phone);
+      if (dg) {
+        var guestWa = 'https://wa.me/' + dg + '?text=' + encodeURIComponent(bookingGuestWaText(b, true));
+        toast('Бронь подтверждена — открываю WhatsApp гостю');
+        window.open(guestWa, '_blank', 'noopener');
+      } else {
+        toast('Бронь подтверждена');
+      }
+      return;
+    }
+    if (act === 'reopen') {
+      b.status = 'new';
+      saveBookings();
+      renderBookings();
+      toast('Заявка возвращена в новые');
+    }
+  });
+
+  /* ---------- действия с заказами ---------- */
+  $('pane-orders').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var card = btn.closest('.order');
+    if (!card) return;
+    var no = Number(card.getAttribute('data-no'));
+    var o = null;
+    for (var i = 0; i < orders.length; i++) if (orders[i].no === no) { o = orders[i]; break; }
+    if (!o) return;
+    var act = btn.getAttribute('data-act');
+    if (act === 'next') {
+      if (o.status === 'new') o.status = 'cooking';
+      else if (o.status === 'cooking') o.status = 'ready';
+      else if (o.status === 'ready') { o.status = 'served'; o.servedAt = Date.now(); }
+      o.updatedAt = Date.now();
+      saveOrders();
+      renderOrders();
+    } else if (act === 'cancel') {
+      if (!window.confirm('Отменить заказ #' + o.no + '?')) return;
+      o.status = 'cancelled';
+      o.updatedAt = Date.now();
+      saveOrders();
+      renderOrders();
+      toast('Заказ #' + o.no + ' отменён');
+    }
+  });
+
+  $('btn-reset-orders').addEventListener('click', function () {
+    if (!window.confirm('Заменить текущие заказы демонстрационными?')) return;
+    var seed = seedOrders();
+    orders = seed.orders;
+    orderSeq = seed.seq;
+    saveOrders();
+    renderOrders();
+    toast('Демо-заказы восстановлены');
+  });
+
+  /* ---------- модалка нового заказа ---------- */
+  var modal = $('order-modal');
+  var cart = {};
+  var lastFocus = null;
+
+  function renderModalMenu() {
+    $('m-menu').innerHTML = CATS.map(function (c) {
+      return '<div class="m-cat" style="--cat:' + c.color + '">'
+        + '<h4>' + c.ico + ' ' + esc(c.title) + '</h4>'
+        + c.items.map(function (it) {
+          var q = cart[it.name] || 0;
+          return '<div class="m-row' + (q ? ' on' : '') + '" data-name="' + escAttr(it.name) + '">'
+            + '<span class="m-name">' + esc(it.name) + '</span>'
+            + '<span class="m-price">' + fmt(prices[it.name]) + ' ₽</span>'
+            + '<span class="m-step"><button type="button" class="step-btn" data-m="-1" aria-label="Убрать одну порцию">−</button>'
+            + '<b>' + q + '</b>'
+            + '<button type="button" class="step-btn" data-m="1" aria-label="Добавить одну порцию">+</button></span>'
+            + '</div>';
+        }).join('')
+        + '</div>';
+    }).join('');
+  }
+
+  function cartTotal() {
+    var sum = 0, count = 0;
+    Object.keys(cart).forEach(function (n) {
+      if (cart[n] > 0) { sum += (prices[n] || 0) * cart[n]; count += cart[n]; }
+    });
+    return { sum: sum, count: count };
+  }
+
+  function updateModalTotal() {
+    var t = cartTotal();
+    $('m-total').textContent = fmt(t.sum) + ' ₽';
+    $('modal-create').disabled = t.count === 0;
+  }
+
+  function openModal() {
+    lastFocus = document.activeElement;
+    cart = {};
+    $('m-zone').value = 'Зал';
+    $('m-place').value = '';
+    $('m-comment').value = '';
+    renderModalMenu();
+    updateModalTotal();
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    $('modal-close').focus();
+  }
+  function closeModal() {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+  }
+
+  $('btn-new-order').addEventListener('click', openModal);
+  $('modal-close').addEventListener('click', closeModal);
+  $('modal-cancel').addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+
+  $('m-menu').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-m]') : null;
+    if (!btn) return;
+    var row = btn.closest('.m-row');
+    if (!row) return;
+    var name = row.getAttribute('data-name');
+    var delta = Number(btn.getAttribute('data-m'));
+    var q = Math.max(0, (cart[name] || 0) + delta);
+    if (q) cart[name] = q; else delete cart[name];
+    row.classList.toggle('on', q > 0);
+    var b = row.querySelector('.m-step b');
+    if (b) b.textContent = q;
+    updateModalTotal();
+  });
+
+  $('modal-create').addEventListener('click', function () {
+    var items = [];
+    ALL.forEach(function (d) {
+      var q = cart[d.name] || 0;
+      if (q > 0) items.push({ name: d.name, qty: q, price: prices[d.name] });
+    });
+    if (!items.length) return;
+    var total = items.reduce(function (s, x) { return s + x.price * x.qty; }, 0);
+    var no = orderSeq++;
+    orders.push({
+      no: no,
+      status: 'new',
+      zone: $('m-zone').value,
+      place: $('m-place').value.trim(),
+      comment: $('m-comment').value.trim(),
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      items: items,
+      total: total
+    });
+    saveOrders();
+    closeModal();
+    switchTab('orders');
+    renderOrders();
+    toast('Заказ #' + no + ' создан');
+  });
+
+  /* ---------- доставка и баня ---------- */
+  var DKEY = 'yubileyny_delivery_v1';
+  var deliveries = [];
+  function loadDeliveries() {
+    var list = [];
+    try {
+      var raw = JSON.parse(lsGet(DKEY) || '[]');
+      if (Array.isArray(raw)) list = raw;
+      else if (raw && Array.isArray(raw.items)) list = raw.items;
+    } catch (e) {}
+    deliveries = [];
+    list.forEach(function (d) {
+      if (!d || typeof d !== 'object') return;
+      deliveries.push({
+        id: String(d.id || ('d' + (d.createdAt || Date.now()) + Math.floor(Math.random() * 1000))),
+        number: String(d.number || ''),
+        createdAt: Number(d.createdAt) || Date.now(),
+        name: String(d.name || ''),
+        phone: String(d.phone || ''),
+        address: String(d.address || ''),
+        order: String(d.order || ''),
+        cart: String(d.cart || ''),
+        total: Number(d.total) || 0
+      });
+    });
+  }
+  function deliveryCard(d) {
+    var digits = phoneDigits(d.phone);
+    var contact = '';
+    if (digits) {
+      contact = '<div class="bk-contact"><a href="tel:+' + escAttr(digits) + '">' + esc(d.phone) + '</a>'
+        + '<a href="https://wa.me/' + digits + '" target="_blank" rel="noopener">WhatsApp ↗</a></div>';
+    }
+    var meta = '';
+    if (d.address) meta += '<li><b>Адрес</b><span>' + esc(d.address) + '</span></li>';
+    if (d.cart) meta += '<li><b>Корзина</b><span>' + esc(d.cart) + '</span></li>';
+    return '<article class="bk st-new" data-did="' + escAttr(d.id) + '">'
+      + '<div class="bk-head"><div class="bk-name">' + esc(d.name || 'Без имени') + (d.number ? ' <span class="bk-num">№ ' + esc(d.number) + '</span>' : '') + '</div><span class="bk-badge">доставка</span></div>'
+      + '<div class="bk-when"><span>🕒 ' + esc(fmtCreated(d.createdAt)) + '</span>' + (d.total ? '<span>💰 ' + fmt(d.total) + ' ₽' + (d.total >= 3000 ? ' · бесплатно' : '') + '</span>' : '') + '</div>'
+      + (meta ? '<ul class="bk-meta">' + meta + '</ul>' : '')
+      + (d.order ? '<p class="bk-note">✎ ' + esc(d.order) + '</p>' : '')
+      + contact
+      + '<div class="bk-actions"><button type="button" class="btn btn-ghost sm" data-dact="del">Удалить</button></div>'
+      + '</article>';
+  }
+  function renderDelivery() {
+    loadDeliveries();
+    var host = $('dlv-list');
+    if (!host) return;
+    var totalSum = 0, free = 0;
+    deliveries.forEach(function (d) { totalSum += d.total || 0; if ((d.total || 0) >= 3000) free++; });
+    if ($('dlv-total')) $('dlv-total').textContent = deliveries.length;
+    if ($('dlv-sum')) $('dlv-sum').textContent = fmt(totalSum) + ' ₽';
+    if ($('dlv-free')) $('dlv-free').textContent = free;
+    if ($('tab-delivery-count')) $('tab-delivery-count').textContent = deliveries.length;
+    host.innerHTML = deliveries.length ? deliveries.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).map(deliveryCard).join('')
+      : '<p class="empty">Заявок на доставку пока нет. Они появятся здесь, когда гость оформит доставку на сайте (в этом браузере).</p>';
+    loadBookings();
+    var banya = bookings.filter(function (b) { return /баню|бани|баня/i.test(b.note || ''); });
+    if ($('bnya-total')) $('bnya-total').textContent = banya.length;
+    var bh = $('banya-list');
+    if (bh) {
+      bh.innerHTML = banya.length ? banya.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).map(function (b) {
+        var digits = phoneDigits(b.phone);
+        var wa = digits ? '<a href="https://wa.me/' + digits + '?text=' + encodeURIComponent(bookingGuestWaText(b, b.status === 'confirmed')) + '" target="_blank" rel="noopener">WhatsApp ↗</a>' : '';
+        return '<article class="bk st-' + b.status + '">'
+          + '<div class="bk-head"><div class="bk-name">' + esc(b.name || 'Без имени') + (b.number ? ' <span class="bk-num">№ ' + esc(b.number) + '</span>' : '') + '</div><span class="bk-badge">' + (b.status === 'confirmed' ? 'подтверждена' : b.status === 'cancelled' ? 'отменена' : 'новая') + '</span></div>'
+          + '<div class="bk-when"><span>🕒 ' + esc(fmtCreated(b.createdAt)) + '</span>' + (b.phone ? '<span>📞 ' + esc(b.phone) + '</span>' : '') + '</div>'
+          + '<p class="bk-note">✎ ' + esc(b.note || '') + '</p>'
+          + '<div class="bk-contact">' + (digits ? '<a href="tel:+' + escAttr(digits) + '">' + esc(b.phone) + '</a>' : '') + wa + '</div>'
+          + '</article>';
+      }).join('') : '<p class="empty">Заявок на баню пока нет. Они приходят через форму брони (пожелание «Хочу баню…»).</p>';
+    }
+  }
+  if ($('dlv-list')) {
+    $('dlv-list').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('button[data-dact="del"]') : null;
+      if (!btn) return;
+      var card = btn.closest('.bk');
+      if (!card) return;
+      var did = card.getAttribute('data-did');
+      if (!window.confirm('Удалить заявку на доставку?')) return;
+      deliveries = deliveries.filter(function (x) { return x.id !== did; });
+      lsSet(DKEY, JSON.stringify(deliveries));
+      renderDelivery();
+      toast('Заявка на доставку удалена');
+    });
+  }
+
+  /* CSV */
+  function csvCell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""').replace(/\r?\n/g, ' ') + '"'; }
+  function downloadCSV(filename, rows) {
+    try {
+      var csv = '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(';'); }).join('\r\n');
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      toast('Файл ' + filename + ' сохранён');
+    } catch (e) { toast('Не удалось сохранить файл'); }
+  }
+  if ($('btn-export-bookings')) {
+    $('btn-export-bookings').addEventListener('click', function () {
+      loadBookings();
+      var rows = [['Номер', 'Создана', 'Имя', 'Телефон', 'Дата', 'Время', 'Гостей', 'Где сесть', 'Повод', 'Пожелания', 'Статус']];
+      bookings.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).forEach(function (b) {
+        var d = new Date(b.createdAt);
+        rows.push([b.number, pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()), b.name, b.phone, b.date, b.time, b.guests, b.seat, b.occasion, b.note, b.status]);
+      });
+      downloadCSV('yubileyny-brony.csv', rows);
+    });
+  }
+  if ($('btn-export-delivery')) {
+    $('btn-export-delivery').addEventListener('click', function () {
+      loadDeliveries();
+      var rows = [['Номер', 'Создана', 'Имя', 'Телефон', 'Адрес', 'Корзина', 'Что привезти', 'Сумма', 'Бесплатная доставка']];
+      deliveries.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).forEach(function (d) {
+        var dt = new Date(d.createdAt);
+        rows.push([d.number, pad(dt.getDate()) + '.' + pad(dt.getMonth() + 1) + '.' + dt.getFullYear() + ' ' + pad(dt.getHours()) + ':' + pad(dt.getMinutes()), d.name, d.phone, d.address, d.cart, d.order, d.total, (d.total >= 3000 ? 'да' : 'нет')]);
+      });
+      downloadCSV('yubileyny-dostavka.csv', rows);
+    });
+  }
+
+  /* ---------- Яндекс.Метрика ---------- */
+  var MKEY = 'yubileyny_metrika_v1';
+  function renderMetrika() {
+    if (!$('metric-id')) return;
+    var id = '';
+    try { var r = JSON.parse(lsGet(MKEY) || 'null'); if (r && r.id) id = String(r.id); } catch (e) {}
+    $('metric-id').value = id;
+    if ($('metric-status')) $('metric-status').textContent = id ? ('Счётчик ' + id + ' сохранён. Цели: booking, delivery, whatsapp_click, phone_click.') : 'Счётчик не задан — Метрика на сайте не подключается.';
+  }
+  if ($('metric-save')) {
+    $('metric-save').addEventListener('click', function () {
+      var v = ($('metric-id').value || '').replace(/\D/g, '');
+      if (v && !/^\d{5,12}$/.test(v)) { toast('Номер счётчика — 5–12 цифр'); return; }
+      lsSet(MKEY, JSON.stringify({ id: v }));
+      renderMetrika();
+      toast(v ? 'Счётчик Метрики сохранён' : 'Счётчик Метрики очищен');
+    });
+  }
+
+  /* ---------- регуляторы цены ---------- */
+  var rowSync = {};
+
+  function deltaText(base, v) {
+    var d = v - base;
+    if (!d) return 'базовая';
+    return (d > 0 ? '+' : '−') + fmt(Math.abs(d)) + ' ₽';
+  }
+
+  function renderPrices() {
+    rowSync = {};
+    var host = $('price-groups');
+    host.innerHTML = CATS.map(function (c) {
+      var rows = c.items.map(function (it) {
+        var b = bounds(it.base);
+        var v = prices[it.name];
+        var pct = ((v - b.min) / (b.max - b.min) * 100).toFixed(1);
+        var d = v - it.base;
+        return '<div class="price-row" data-name="' + escAttr(it.name) + '" data-base="' + it.base + '">'
+          + '<div class="p-name"><b>' + esc(it.name) + '</b><small>' + esc(it.sub || 'порция') + ' · базово ' + fmt(it.base) + ' ₽</small></div>'
+          + '<div class="p-slider">'
+          + '<button type="button" class="step-btn" data-step="-50" aria-label="Минус 50 рублей">−</button>'
+          + '<input type="range" min="' + b.min + '" max="' + b.max + '" step="10" value="' + v + '" style="--pct:' + pct + '%" aria-label="Цена: ' + escAttr(it.name) + '">'
+          + '<button type="button" class="step-btn" data-step="50" aria-label="Плюс 50 рублей">+</button>'
+          + '</div>'
+          + '<div class="p-price"><input type="number" min="' + b.min + '" max="' + b.max + '" step="10" value="' + v + '" aria-label="Цена в рублях: ' + escAttr(it.name) + '"><span class="rub">₽</span></div>'
+          + '<div class="p-delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'zero') + '">'
+          + '<span class="delta-txt">' + deltaText(it.base, v) + '</span>'
+          + '<button type="button" class="reset-one" aria-label="Вернуть базовую цену" title="Вернуть базовую цену"' + (d ? '' : ' disabled') + '>↺</button>'
+          + '</div>'
+          + '</div>';
+      }).join('');
+      return '<section class="price-group" style="--cat:' + c.color + ';--cat-soft:' + c.soft + '" aria-label="' + escAttr(c.title) + '">'
+        + '<h3><span class="ico" aria-hidden="true">' + c.ico + '</span>' + esc(c.title) + '<span class="pg-count">' + c.items.length + ' поз.</span></h3>'
+        + rows + '</section>';
+    }).join('');
+
+    host.querySelectorAll('.price-row').forEach(function (row) {
+      var name = row.getAttribute('data-name');
+      var base = Number(row.getAttribute('data-base'));
+      var range = row.querySelector('input[type="range"]');
+      var num = row.querySelector('input[type="number"]');
+      var deltaBox = row.querySelector('.p-delta');
+      var deltaSpan = row.querySelector('.delta-txt');
+      var resetBtn = row.querySelector('.reset-one');
+      var b = bounds(base);
+
+      function sync() {
+        var v = prices[name];
+        range.value = v;
+        range.style.setProperty('--pct', ((v - b.min) / (b.max - b.min) * 100).toFixed(1) + '%');
+        if (document.activeElement !== num) num.value = v;
+        var d = v - base;
+        deltaBox.classList.toggle('up', d > 0);
+        deltaBox.classList.toggle('down', d < 0);
+        deltaBox.classList.toggle('zero', d === 0);
+        deltaSpan.textContent = deltaText(base, v);
+        resetBtn.disabled = d === 0;
+      }
+
+      range.addEventListener('input', function () { setPrice(name, Number(range.value)); });
+      num.addEventListener('change', function () {
+        var v = parseInt(num.value.replace(/[^\d]/g, ''), 10);
+        if (isNaN(v)) v = prices[name];
+        num.value = v;
+        setPrice(name, v);
+        num.value = prices[name];
+      });
+      num.addEventListener('blur', function () { num.value = prices[name]; });
+      row.querySelectorAll('.step-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setPrice(name, prices[name] + Number(btn.getAttribute('data-step')));
+        });
+      });
+      resetBtn.addEventListener('click', function () { setPrice(name, base); });
+
+      rowSync[name] = sync;
+    });
+    updatePriceSummary();
+  }
+
+  function setPrice(name, value) {
+    var d = DISH[name];
+    if (!d) return;
+    var b = bounds(d.base);
+    var v = Math.round((Number(value) || d.base) / 10) * 10;
+    v = Math.max(b.min, Math.min(b.max, v));
+    prices[name] = v;
+    savePrices();
+    if (rowSync[name]) rowSync[name]();
+    updatePriceSummary();
+  }
+
+  function updatePriceSummary() {
+    var sumCur = 0, sumBase = 0, changed = 0, minP = Infinity, maxP = -Infinity;
+    ALL.forEach(function (d) {
+      var v = prices[d.name];
+      sumCur += v; sumBase += d.base;
+      if (v !== d.base) changed++;
+      if (v < minP) minP = v;
+      if (v > maxP) maxP = v;
+    });
+    $('p-avg').textContent = fmt(sumCur / ALL.length) + ' ₽';
+    $('p-changed').textContent = changed;
+    $('p-range').textContent = fmt(minP) + '–' + fmt(maxP) + ' ₽';
+    var pct = Math.round((sumCur - sumBase) / sumBase * 100);
+    $('p-delta').textContent = (pct > 0 ? '+' : pct < 0 ? '−' : '') + Math.abs(pct) + '%';
+  }
+
+  $('btn-reset-prices').addEventListener('click', function () {
+    if (!window.confirm('Вернуть все цены к базовым значениям?')) return;
+    ALL.forEach(function (d) { prices[d.name] = d.base; });
+    savePrices();
+    renderPrices();
+    toast('Все цены возвращены к базовым');
+  });
+
+  $('btn-export-prices').addEventListener('click', function () {
+    var payload = {
+      restaurant: 'Юбилейный',
+      exportedAt: new Date().toISOString(),
+      prices: prices,
+      base: BASE_PRICES
+    };
+    try {
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'yubileyny-prices.json';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      toast('Прайс сохранён в файл');
+    } catch (e) {
+      toast('Не удалось сохранить файл');
+    }
+  });
+
+  /* ---------- хит недели ---------- */
+  var HKEY = 'yubileyny_hits_v1';
+  var DEFAULT_HITS = [
+    { id: 'h1', name: 'Салат «Нубар»', desc: 'телятина, куриное филе, язык, грецкий орех, майонез', price: 750, badge: 'только у нас', photo: '' },
+    { id: 'h2', name: 'Уха по-царски', desc: 'По-царски наваристая', price: 620, badge: 'предзаказ — за сутки', photo: '' },
+    { id: 'h3', name: 'Шашлык из баранины', desc: 'Мясо из деревни!', price: 900, badge: 'с мангала', photo: '' }
+  ];
+  var hits = [];
+  function copyHits(src) {
+    return src.map(function (h) {
+      return { id: String(h.id || ('h' + Math.random().toString(36).slice(2, 7))), name: String(h.name || ''), desc: String(h.desc || ''), price: Number(h.price) || 0, badge: String(h.badge || ''), photo: String(h.photo || '') };
+    });
+  }
+  function loadHits() {
+    try {
+      var raw = JSON.parse(lsGet(HKEY) || 'null');
+      var arr = raw && Array.isArray(raw.hits) ? raw.hits : (Array.isArray(raw) ? raw : null);
+      if (arr) { hits = copyHits(arr); return; }
+    } catch (e) {}
+    hits = copyHits(DEFAULT_HITS);
+  }
+  function saveHits() {
+    return lsSet(HKEY, JSON.stringify({ updatedAt: Date.now(), hits: hits }));
+  }
+  function renderHitsEditor() {
+    var host = $('hits-editor');
+    if (!host) return;
+    if (!hits.length) {
+      host.innerHTML = '<p class="empty">Позиций пока нет. Нажмите «+ Добавить позицию».</p>';
+      return;
+    }
+    host.innerHTML = hits.map(function (h, i) {
+      return '<article class="hit-edit" data-hi="' + i + '">'
+        + '<div class="hit-edit-head"><b>Позиция ' + (i + 1) + '</b><div class="hit-edit-btns">'
+        + '<button type="button" class="btn btn-ghost sm" data-hact="up"' + (i === 0 ? ' disabled' : '') + ' title="Переместить выше">↑</button>'
+        + '<button type="button" class="btn btn-ghost sm" data-hact="down"' + (i === hits.length - 1 ? ' disabled' : '') + ' title="Переместить ниже">↓</button>'
+        + '<button type="button" class="btn btn-ghost sm" data-hact="del" title="Удалить позицию">✕</button>'
+        + '</div></div>'
+        + '<div class="fields">'
+        + '<label>Название<input data-hf="name" type="text" value="' + escAttr(h.name) + '" maxlength="80" placeholder="Название блюда"></label>'
+        + '<label>Бейдж<input data-hf="badge" type="text" value="' + escAttr(h.badge) + '" maxlength="40" placeholder="только у нас / предзаказ — за сутки"></label>'
+        + '<label>Цена, ₽<input data-hf="price" type="number" min="0" step="10" value="' + (h.price || 0) + '"></label>'
+        + '<label>Фото (URL или data-URL)<div class="hit-photo-row">'
+        + '<img class="hit-thumb" alt="" src="' + (h.photo ? escAttr(h.photo) : '') + '"' + (h.photo ? '' : ' hidden') + '>'
+        + '<input data-hf="photo" type="text" value="' + escAttr(h.photo) + '" placeholder="пусто — без фото">'
+        + '<label class="hit-file">Загрузить<input type="file" accept="image/*" data-hact="file"></label>'
+        + '</div></label>'
+        + '<label class="full">Описание / комментарий<textarea data-hf="desc" rows="2" maxlength="220" placeholder="Короткий комментарий к блюду">' + esc(h.desc) + '</textarea></label>'
+        + '</div></article>';
+    }).join('');
+    var st = $('hits-status');
+    if (st) st.textContent = 'Позиций: ' + hits.length + ' · изменения сохраняются кнопкой «Сохранить»';
+  }
+  function syncHitsFromDom() {
+    document.querySelectorAll('#hits-editor .hit-edit').forEach(function (card) {
+      var i = Number(card.getAttribute('data-hi'));
+      if (!hits[i]) return;
+      card.querySelectorAll('[data-hf]').forEach(function (el) {
+        var f = el.getAttribute('data-hf');
+        if (f === 'price') hits[i].price = Math.max(0, Math.round(Number(el.value) || 0));
+        else hits[i][f] = el.value.trim();
+      });
+    });
+  }
+  if ($('hits-editor')) {
+    $('hits-editor').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-hact]') : null;
+      if (!btn || btn.getAttribute('data-hact') === 'file') return;
+      var card = btn.closest('.hit-edit');
+      if (!card) return;
+      var i = Number(card.getAttribute('data-hi'));
+      var act = btn.getAttribute('data-hact');
+      syncHitsFromDom();
+      if (act === 'del') {
+        if (!window.confirm('Удалить позицию «' + (hits[i].name || 'без названия') + '» из хита недели?')) return;
+        hits.splice(i, 1);
+        renderHitsEditor();
+        return;
+      }
+      if (act === 'up' && i > 0) { var t = hits[i - 1]; hits[i - 1] = hits[i]; hits[i] = t; renderHitsEditor(); }
+      if (act === 'down' && i < hits.length - 1) { var t2 = hits[i + 1]; hits[i + 1] = hits[i]; hits[i] = t2; renderHitsEditor(); }
+    });
+    $('hits-editor').addEventListener('change', function (e) {
+      var inp = e.target;
+      if (!inp || inp.getAttribute('data-hact') !== 'file') return;
+      var file = inp.files && inp.files[0];
+      if (!file) return;
+      if (file.size > 900 * 1024) { toast('Файл больше 900 КБ — возьмите фото поменьше'); return; }
+      var card = inp.closest('.hit-edit');
+      if (!card) return;
+      var i = Number(card.getAttribute('data-hi'));
+      var reader = new FileReader();
+      reader.onload = function () {
+        if (!hits[i]) return;
+        syncHitsFromDom();
+        hits[i].photo = String(reader.result || '');
+        var txt = card.querySelector('[data-hf="photo"]');
+        if (txt) txt.value = hits[i].photo;
+        var th = card.querySelector('.hit-thumb');
+        if (th) { th.src = hits[i].photo; th.hidden = false; }
+      };
+      reader.readAsDataURL(file);
+    });
+    $('hits-editor').addEventListener('input', function (e) {
+      var inp = e.target;
+      if (!inp || inp.getAttribute('data-hf') !== 'photo') return;
+      var card = inp.closest('.hit-edit');
+      if (!card) return;
+      var th = card.querySelector('.hit-thumb');
+      if (th) {
+        var v = inp.value.trim();
+        if (v) { th.src = v; th.hidden = false; } else { th.hidden = true; th.removeAttribute('src'); }
+      }
+    });
+  }
+  if ($('hit-add')) {
+    $('hit-add').addEventListener('click', function () {
+      syncHitsFromDom();
+      hits.push({ id: 'h' + Date.now().toString(36), name: '', desc: '', price: 0, badge: '', photo: '' });
+      renderHitsEditor();
+      toast('Добавлена позиция — заполните поля');
+    });
+    $('hit-save').addEventListener('click', function () {
+      syncHitsFromDom();
+      hits = hits.filter(function (h) { return h.name || h.desc || h.price || h.badge || h.photo; });
+      if (!hits.length) { toast('Добавьте хотя бы одну позицию'); renderHitsEditor(); return; }
+      saveHits();
+      renderHitsEditor();
+      toast('Хит недели сохранён — сайт в этом браузере обновится');
+    });
+    $('hit-export').addEventListener('click', function () {
+      syncHitsFromDom();
+      var payload = { restaurant: 'Юбилейный', exportedAt: new Date().toISOString(), hits: hits };
+      try {
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'yubileyny-hits.json';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        toast('JSON хита недели сохранён в файл');
+      } catch (e) { toast('Не удалось сохранить файл'); }
+    });
+    $('hit-reset').addEventListener('click', function () {
+      if (!window.confirm('Вернуть стандартный хит недели (Нубар, уха по-царски, шашлык из баранины)?')) return;
+      hits = copyHits(DEFAULT_HITS);
+      saveHits();
+      renderHitsEditor();
+      toast('Хит недели сброшен к стандартному');
+    });
+  }
+
+  /* ---------- бот и уведомления ---------- */
+  var BOTKEY = 'yubileyny_bot_v1';
+  var MAXBOTKEY = 'yubileyny_maxbot_v1';
+  var BOTLOG = 'yubileyny_bot_log_v1';
+  var MAX_API = 'https://platform-api2.max.ru/messages';
+  function loadBotSettings() {
+    try {
+      var r = JSON.parse(lsGet(BOTKEY) || '{}');
+      return {
+        token: String(r.token || ''),
+        chatId: String(r.chatId || ''),
+        mode: r.mode === 'telegram' ? 'telegram' : 'demo'
+      };
+    } catch (e) { return { token: '', chatId: '', mode: 'demo' }; }
+  }
+  function loadMaxSettings() {
+    try {
+      var r = JSON.parse(lsGet(MAXBOTKEY) || '{}');
+      return {
+        token: String(r.token || ''),
+        userId: String(r.userId || ''),
+        chatId: String(r.chatId || ''),
+        mode: r.mode === 'max' ? 'max' : 'demo'
+      };
+    } catch (e) { return { token: '', userId: '', chatId: '', mode: 'demo' }; }
+  }
+  function renderBotLog() {
+    var host = $('bot-log');
+    if (!host) return;
+    var list = [];
+    try {
+      list = JSON.parse(lsGet(BOTLOG) || '[]');
+      if (!Array.isArray(list)) list = [];
+    } catch (e) {}
+    if (!list.length) {
+      host.innerHTML = '<p class="empty">Журнал пуст — здесь появятся уведомления с сайта: брони столов, предзаказы блюд, заказы доставки.</p>';
+      return;
+    }
+    host.innerHTML = list.slice(0, 30).map(function (n) {
+      var isMax = n.mode === 'max';
+      var st = n.status === 'sent' ? (isMax ? 'отправлено в MAX' : 'отправлено в Telegram') : (n.status === 'error' ? 'ошибка отправки' : (n.status === 'sending' ? 'отправляется…' : 'демо-режим'));
+      var d = new Date(n.createdAt || Date.now());
+      return '<div class="bot-log-item' + (isMax ? ' is-max' : '') + '"><div class="bot-log-head"><b>' + esc(n.kind || 'Уведомление') + '</b><span>' + esc(st) + ' · ' + esc(pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes())) + '</span></div><p>' + esc(n.text || '') + '</p></div>';
+    }).join('');
+  }
+  function renderBot() {
+    var b = loadBotSettings();
+    if ($('bot-token')) $('bot-token').value = b.token;
+    if ($('bot-chat')) $('bot-chat').value = b.chatId;
+    if ($('bot-mode')) $('bot-mode').value = b.mode;
+    var m = loadMaxSettings();
+    if ($('maxbot-token')) $('maxbot-token').value = m.token;
+    if ($('maxbot-user')) $('maxbot-user').value = m.userId;
+    if ($('maxbot-chat')) $('maxbot-chat').value = m.chatId;
+    if ($('maxbot-mode')) $('maxbot-mode').value = m.mode;
+    renderBotLog();
+  }
+  if ($('maxbot-save')) {
+    $('maxbot-save').addEventListener('click', function () {
+      var cfg = {
+        token: ($('maxbot-token').value || '').trim(),
+        userId: ($('maxbot-user').value || '').trim(),
+        chatId: ($('maxbot-chat').value || '').trim(),
+        mode: $('maxbot-mode').value === 'max' ? 'max' : 'demo'
+      };
+      if (cfg.mode === 'max' && (!cfg.token || (!cfg.userId && !cfg.chatId))) {
+        if (!window.confirm('Для боевого режима MAX нужны токен и user_id (или chat_id). Сохранить в демо-режиме?')) return;
+        cfg.mode = 'demo';
+      }
+      lsSet(MAXBOTKEY, JSON.stringify(cfg));
+      $('maxbot-mode').value = cfg.mode;
+      if ($('maxbot-status')) $('maxbot-status').textContent = 'Настройки MAX сохранены. Режим: ' + (cfg.mode === 'max' ? 'боевой (MAX Bot API)' : 'демо (заглушка)');
+      toast('Настройки MAX сохранены');
+    });
+  }
+  if ($('maxbot-test')) {
+    $('maxbot-test').addEventListener('click', function () {
+      var token = ($('maxbot-token').value || '').trim();
+      var userId = ($('maxbot-user').value || '').trim();
+      var chatId = ($('maxbot-chat').value || '').trim();
+      var mode = ($('maxbot-mode').value === 'max' && token && (userId || chatId)) ? 'max' : 'demo';
+      var text = '🔔 Тестовое сообщение от сайта «Юбилейный». Бот в MAX настроен — уведомления о брони, предзаказе и доставке на контакт +7 903 388 36 70 будут приходить сюда.';
+      var entry = { id: 'm' + Date.now(), kind: 'Проверка связи MAX', text: text, createdAt: Date.now(), mode: 'max', status: mode === 'max' ? 'sending' : 'demo' };
+      try {
+        var list = JSON.parse(lsGet(BOTLOG) || '[]');
+        if (!Array.isArray(list)) list = [];
+        list.unshift(entry);
+        lsSet(BOTLOG, JSON.stringify(list.slice(0, 50)));
+      } catch (e) {}
+      renderBotLog();
+      if (mode === 'max') {
+        var qs = chatId ? ('chat_id=' + encodeURIComponent(chatId)) : ('user_id=' + encodeURIComponent(userId));
+        fetch(MAX_API + '?' + qs, {
+          method: 'POST',
+          headers: { 'Authorization': token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: text, notify: true })
+        }).then(function (r) { return r.json().catch(function () { return null; }).then(function (j) { return { ok: r.ok, body: j }; }); })
+          .then(function (res) {
+            var ok = res.ok && res.body && res.body.message;
+            var msg = ok ? 'Тестовое сообщение отправлено в MAX — проверьте чат бота.' : ('MAX ответил ошибкой: ' + ((res.body && (res.body.message || res.body.code)) || 'проверьте токен и user_id'));
+            if ($('maxbot-status')) $('maxbot-status').textContent = msg;
+            try {
+              var l2 = JSON.parse(lsGet(BOTLOG) || '[]');
+              if (Array.isArray(l2)) { for (var i = 0; i < l2.length; i++) if (l2[i] && l2[i].id === entry.id) l2[i].status = ok ? 'sent' : 'error'; lsSet(BOTLOG, JSON.stringify(l2)); }
+            } catch (e) {}
+            renderBotLog();
+          }).catch(function () {
+            if ($('maxbot-status')) $('maxbot-status').textContent = 'Не удалось связаться с platform-api2.max.ru. Проверьте интернет; если менеджер сети показывает ошибку сертификата — установите сертификат Минцифры (gosuslugi.ru/crt).';
+            try {
+              var l3 = JSON.parse(lsGet(BOTLOG) || '[]');
+              if (Array.isArray(l3)) { for (var i = 0; i < l3.length; i++) if (l3[i] && l3[i].id === entry.id) l3[i].status = 'error'; lsSet(BOTLOG, JSON.stringify(l3)); }
+            } catch (e) {}
+            renderBotLog();
+          });
+        toast('Отправляю тестовое сообщение в MAX…');
+      } else {
+        if ($('maxbot-status')) $('maxbot-status').textContent = 'Демо-режим MAX: тестовое уведомление записано в журнал, наружу ничего не ушло.';
+        toast('Демо: уведомление записано в журнал');
+      }
+    });
+  }
+  if ($('bot-save')) {
+    $('bot-save').addEventListener('click', function () {
+      var cfg = {
+        token: ($('bot-token').value || '').trim(),
+        chatId: ($('bot-chat').value || '').trim(),
+        mode: $('bot-mode').value === 'telegram' ? 'telegram' : 'demo'
+      };
+      if (cfg.mode === 'telegram' && (!cfg.token || !cfg.chatId)) {
+        if (!window.confirm('Для боевого режима нужны и токен, и chat-id. Сохранить в демо-режиме?')) return;
+        cfg.mode = 'demo';
+      }
+      lsSet(BOTKEY, JSON.stringify(cfg));
+      $('bot-mode').value = cfg.mode;
+      if ($('bot-status')) $('bot-status').textContent = 'Настройки сохранены. Режим: ' + (cfg.mode === 'telegram' ? 'боевой (Telegram Bot API)' : 'демо (заглушка)');
+      toast('Настройки бота сохранены');
+    });
+    $('bot-test').addEventListener('click', function () {
+      var cfg = loadBotSettings();
+      var token = ($('bot-token').value || '').trim();
+      var chatId = ($('bot-chat').value || '').trim();
+      var mode = $('bot-mode').value === 'telegram' ? 'telegram' : 'demo';
+      if (mode === 'telegram' && token && chatId) cfg = { token: token, chatId: chatId, mode: 'telegram' };
+      else cfg = { token: token, chatId: chatId, mode: 'demo' };
+      var entry = { id: 'n' + Date.now(), kind: 'Проверка связи', text: '🔔 Тестовое сообщение от сайта «Юбилейный». Бот настроен — уведомления о брони, предзаказе и доставке будут приходить сюда.', createdAt: Date.now(), mode: cfg.mode, status: cfg.mode === 'telegram' ? 'sending' : 'demo' };
+      try {
+        var list = JSON.parse(lsGet(BOTLOG) || '[]');
+        if (!Array.isArray(list)) list = [];
+        list.unshift(entry);
+        lsSet(BOTLOG, JSON.stringify(list.slice(0, 50)));
+      } catch (e) {}
+      renderBotLog();
+      if (cfg.mode === 'telegram' && cfg.token && cfg.chatId) {
+        fetch('https://api.telegram.org/bot' + encodeURIComponent(cfg.token) + '/sendMessage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: cfg.chatId, text: entry.text })
+        }).then(function (r) { return r.json(); }).then(function (j) {
+          var ok = j && j.ok;
+          if ($('bot-status')) $('bot-status').textContent = ok ? 'Тестовое сообщение отправлено в Telegram — проверьте чат бота.' : ('Telegram ответил ошибкой: ' + ((j && j.description) || 'проверьте токен и chat-id'));
+          try {
+            var l2 = JSON.parse(lsGet(BOTLOG) || '[]');
+            if (Array.isArray(l2)) { for (var i = 0; i < l2.length; i++) if (l2[i] && l2[i].id === entry.id) l2[i].status = ok ? 'sent' : 'error'; lsSet(BOTLOG, JSON.stringify(l2)); }
+          } catch (e) {}
+          renderBotLog();
+        }).catch(function () {
+          if ($('bot-status')) $('bot-status').textContent = 'Не удалось связаться с api.telegram.org — проверьте интернет и токен.';
+        });
+        toast('Отправляю тестовое сообщение…');
+      } else {
+        if ($('bot-status')) $('bot-status').textContent = 'Демо-режим: тестовое уведомление записано в журнал, наружу ничего не ушло.';
+        toast('Демо: уведомление записано в журнал');
+      }
+    });
+  }
+
+  /* ---------- вкладки ---------- */
+  var tabs = document.querySelectorAll('.tab');
+  function switchTab(name) {
+    var st = (name === 'prices' || name === 'bookings' || name === 'delivery' || name === 'hits' || name === 'bot') ? name : 'orders';
+    document.querySelectorAll('.pane').forEach(function (p) { p.hidden = p.id !== 'pane-' + st; });
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-tab') === st;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    try { history.replaceState(null, '', '#' + st); } catch (e) {}
+    if (st === 'prices') renderPrices();
+    if (st === 'bookings') renderBookings();
+    if (st === 'delivery') renderDelivery();
+    if (st === 'hits') renderHitsEditor();
+    if (st === 'bot') renderBot();
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { switchTab(t.getAttribute('data-tab')); });
+  });
+
+  /* ---------- toast ---------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('on'); }, 2200);
+  }
+
+  /* ---------- синхронизация между вкладками ---------- */
+  window.addEventListener('storage', function (e) {
+    if (!authed()) return;
+    if (e.key === OKEY) {
+      loadOrders();
+      renderOrders();
+    } else if (e.key === PKEY) {
+      prices = loadPrices();
+      if (!$('pane-prices').hidden) renderPrices();
+      updatePriceSummary();
+    } else if (e.key === BKEY) {
+      loadBookings();
+      renderBookings();
+      if (!$('pane-delivery').hidden) renderDelivery();
+    } else if (e.key === DKEY) {
+      if (!$('pane-delivery').hidden) renderDelivery();
+    } else if (e.key === HKEY) {
+      loadHits();
+      if (!$('pane-hits').hidden) renderHitsEditor();
+    } else if (e.key === BOTLOG) {
+      renderBotLog();
+    }
+  });
+
+  /* ---------- вход в панель (клиентский гейт) ----------
+     Панель статическая (GitHub Pages), поэтому вход проверяется в браузере.
+     Это защищает от случайного доступа, но полный контроль требует сервера.
+  */
+  var AUTH_USER = 'admin';
+  var AUTH_SALT = 'yub-salt-9f3a1c7e';
+  var AUTH_HASH = '3d80a7f849e0a178731b2b94fff4b923b900ef50e107bb488a1a3263e3679170';
+  var AUTH_SESSION = 'yub_admin_session_v1';
+  var AUTH_LOCK = (Date.now());            /* следующий разрешённый момент попытки */
+  var authWaitSec = 2;
+
+  function sha256(ascii) {
+    function rightRotate(v, a) { return (v >>> a) | (v << (32 - a)); }
+    var maxWord = Math.pow(2, 32), result = '';
+    var words = [], asciiBitLength = ascii.length * 8;
+    var hash = sha256.h = sha256.h || [], k = sha256.k = sha256.k || [];
+    var primeCounter = k.length, isComposite = {};
+    for (var candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (var c = 0; c < 313; c += candidate) isComposite[c] = candidate;
+        hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+    ascii += '\x80';
+    while (ascii.length % 64 - 56) ascii += '\x00';
+    for (var i = 0; i < ascii.length; i++) {
+      var j = ascii.charCodeAt(i);
+      if (j >> 8) return;
+      words[i >> 2] |= j << ((3 - i) % 4) * 8;
+    }
+    words[words.length] = (asciiBitLength / maxWord) | 0;
+    words[words.length] = asciiBitLength;
+    for (var j = 0; j < words.length;) {
+      var w = words.slice(j, j += 16), oldHash = hash;
+      hash = hash.slice(0, 8);
+      for (var i = 0; i < 64; i++) {
+        var i2 = i + j, w15 = w[i - 15], w2 = w[i - 2];
+        var a = hash[0], e = hash[4];
+        var temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+          + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i]
+          + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+            + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+        var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+          + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(temp1 + temp2) | 0].concat(hash); hash[4] = (hash[4] + temp1) | 0;
+      }
+      for (var i2 = 0; i2 < 8; i2++) hash[i2] = (hash[i2] + oldHash[i2]) | 0;
+    }
+    for (var i = 0; i < 8; i++) {
+      for (var j3 = 3; j3 + 1; j3--) {
+        var b = (hash[i] >> (j3 * 8)) & 255;
+        result += ((b < 16) ? 0 : '') + b.toString(16);
+      }
+    }
+    return result;
+  }
+  function authToken(login, pass) { return sha256(AUTH_SALT + login + ':' + pass); }
+  function authed() { try { return sessionStorage.getItem(AUTH_SESSION) === '1'; } catch (e) { return false; } }
+  function setAuthed() { try { sessionStorage.setItem(AUTH_SESSION, '1'); } catch (e) {} }
+  function clearAuthed() { try { sessionStorage.removeItem(AUTH_SESSION); } catch (e) {} }
+
+  function bootPanel() {
+    /* ---------- старт ---------- */
+    renderOrders();
+    loadBookings();
+    renderBookings();
+    renderDelivery();
+    loadHits();
+    renderHitsEditor();
+    renderBot();
+    renderMetrika();
+    updatePriceSummary();
+    if (/#prices/.test(location.hash)) switchTab('prices');
+    else if (/#bookings/.test(location.hash)) switchTab('bookings');
+    else if (/#delivery/.test(location.hash)) switchTab('delivery');
+    else if (/#hits/.test(location.hash)) switchTab('hits');
+    else if (/#bot/.test(location.hash)) switchTab('bot');
+    setInterval(tick, 1000);
+  }
+
+  var loginScreen = $('login-screen');
+  var loginForm = $('login-form');
+  var loginErr = $('login-err');
+  var loginTimeout = $('login-timeout');
+  var loginUser = $('login-user');
+  var loginPass = $('login-pass');
+
+  function enterPanel() {
+    document.body.classList.remove('auth-locked');
+    if (loginScreen) loginScreen.hidden = true;
+    bootPanel();
+  }
+  function showLogin() {
+    if (loginScreen) loginScreen.hidden = false;
+  }
+
+  if (authed()) { enterPanel(); }
+  else if (loginForm) {
+    loginForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!loginErr || !loginTimeout) return;
+      loginErr.textContent = '';
+      var u = loginUser.value.trim(), p = loginPass.value;
+      if (!u || !p) { loginErr.textContent = 'Введите логин и пароль'; if (u) loginPass.focus(); else loginUser.focus(); return; }
+      var now = Date.now();
+      if (now < AUTH_LOCK) {
+        var sec = Math.ceil((AUTH_LOCK - now) / 1000);
+        loginTimeout.textContent = 'Слишком много попыток — подождите ' + sec + ' с';
+        loginPass.value = '';
+        return;
+      }
+      loginTimeout.textContent = '';
+      if (u === AUTH_USER && authToken(u, p) === AUTH_HASH) {
+        setAuthed();
+        enterPanel();
+        toast('Добро пожаловать');
+      } else {
+        AUTH_LOCK = Date.now() + authWaitSec * 1000;
+        authWaitSec = Math.min(authWaitSec * 2, 60);
+        loginErr.textContent = 'Неверный логин или пароль';
+        loginPass.value = '';
+        loginPass.focus();
+      }
+    });
+  }
+  /* кнопка «Выйти» в шапке */
+  var logoutBtn = $('logout-btn');
+  if (logoutBtn) logoutBtn.addEventListener('click', function () {
+    clearAuthed();
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    location.reload();
+  });
+})();
+</script>
+</body>
+</html>
