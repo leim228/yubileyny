@@ -4,7 +4,7 @@
 <head>
 <script>
 (function () {
-  var BUILD_VERSION = 'v7';
+  var BUILD_VERSION = 'v8';
   try {
     if (location.search.indexOf('v=' + BUILD_VERSION) === -1) {
       if (location.search) {
@@ -467,13 +467,14 @@ body.auth-locked{overflow:hidden}
   <!-- ДОСТАВКА И БАНЯ -->
   <section id="pane-delivery" class="pane" aria-label="Доставка и баня" hidden>
     <div class="stats">
-      <div class="stat"><b id="dlv-total">0</b><span>заявок на доставку</span></div>
+<div class="stat"><b id="dlv-total">0</b><span>заявок на доставку</span></div>
+      <div class="stat"><b id="dlv-new-count">0</b><span>новых</span></div>
       <div class="stat"><b id="dlv-sum">0 ₽</b><span>сумма по корзинам</span></div>
       <div class="stat"><b id="dlv-free">0</b><span>с бесплатной доставкой (≥ 3000 ₽)</span></div>
       <div class="stat"><b id="bnya-total">0</b><span>заявок на баню</span></div>
     </div>
     <div class="board-bar">
-      <p class="hint">Заказы доставки с сайта (сохраняются в этом браузере) и заявки на баню из формы брони. Подтверждение и статусы бань — во вкладке «Брони» (у заявки в пожеланиях будет «Хочу баню…»).</p>
+      <p class="hint">Заказы доставки с сайта (приходят из общего журнала), статусы подтверждаются здесь. Заявки на баню приходят через форму брони (в пожеланиях будет «Хочу баню…»).</p>
       <div class="board-actions">
         <button type="button" class="btn btn-ghost" id="btn-export-delivery">Скачать доставку CSV</button>
       </div>
@@ -671,7 +672,7 @@ body.auth-locked{overflow:hidden}
     }).catch(function () {});
   }
   function inboxPush(rec) { inboxAppend(rec).catch(function () {}); }
-  var inboxSeen = { bookings: {}, deliveries: {} };
+  var inboxSeen = { bookings: {}, deliveries: {}, orders: {} };
 function inboxMerge(p) {
     if (!p) return;
     var list = [];
@@ -698,31 +699,65 @@ function inboxMerge(p) {
           });
           changed = true;
         }
-      } else if (entry.kind === 'delivery' && d.id && !inboxSeen.deliveries[d.id]) {
-        inboxSeen.deliveries[d.id] = true;
-        deliveries.push({
-          id: String(d.id), number: String(d.number || ''), createdAt: Number(d.createdAt) || Date.now(),
-          name: String(d.name || ''), phone: String(d.phone || ''), address: String(d.address || ''),
-          order: String(d.order || ''), cart: String(d.cart || ''), total: Number(d.total) || 0
-        });
-        changed = true;
+} else if (entry.kind === 'delivery' && d.id) {
+        var dexists = deliveries.filter(function (x) { return x.id === d.id; })[0];
+        if (dexists) {
+          if (d.status === 'confirmed' || d.status === 'cancelled' || d.status === 'new') { dexists.status = d.status; changed = true; }
+        } else if (!inboxSeen.deliveries[d.id]) {
+          inboxSeen.deliveries[d.id] = true;
+          deliveries.push({
+            id: String(d.id), number: String(d.number || ''), createdAt: Number(d.createdAt) || Date.now(),
+            name: String(d.name || ''), phone: String(d.phone || ''), address: String(d.address || ''),
+            order: String(d.order || ''), cart: String(d.cart || ''), total: Number(d.total) || 0,
+            status: (d.status === 'confirmed' || d.status === 'cancelled') ? d.status : 'new'
+          });
+          changed = true;
+        }
+} else if (entry.kind === 'order' && d.id) {
+        var oexists = null;
+        for (var oi = 0; oi < orders.length; oi++) if (String(orders[oi].id) === String(d.id)) { oexists = orders[oi]; break; }
+        if (oexists) {
+          if (d.status && ['new', 'cooking', 'ready', 'served', 'cancelled'].indexOf(d.status) !== -1) { oexists.status = d.status; changed = true; }
+          if (typeof d.updatedAt === 'number') { oexists.updatedAt = d.updatedAt; changed = true; }
+        } else if (!inboxSeen.orders[d.id]) {
+          inboxSeen.orders[d.id] = true;
+          orders.push({
+            id: String(d.id),
+            no: Number(d.no) || 0,
+            status: (['new', 'cooking', 'ready', 'served', 'cancelled'].indexOf(d.status) !== -1) ? d.status : 'new',
+            zone: String(d.zone || 'Зал'),
+            place: String(d.place || ''),
+            comment: String(d.comment || ''),
+            createdAt: Number(d.createdAt) || Date.now(),
+            updatedAt: Number(d.updatedAt) || Date.now(),
+            servedAt: Number(d.servedAt) || 0,
+            items: Array.isArray(d.items) ? d.items.map(function (it) { return { name: String(it.name || ''), qty: Number(it.qty) || 1, price: Number(it.price) || 0 }; }) : [],
+            total: Number(d.total) || 0
+          });
+          if (Number(d.no) > orderSeq) orderSeq = Number(d.no);
+          changed = true;
+        }
       }
     });
-    if (changed) { saveBookings(); try { lsSet(DKEY, JSON.stringify(deliveries)); } catch (e) {} renderBookings(); renderDelivery(); }
+    if (changed) { saveBookings(); try { lsSet(DKEY, JSON.stringify(deliveries)); } catch (e) {} saveOrders(); renderBookings(); renderDelivery(); renderOrders(); }
   }
-  function inboxBoot() {
+function inboxBoot() {
+    var seenLocal = function () {
+      var s = { bookings: {}, deliveries: {}, orders: {} };
+      bookings.forEach(function (b) { if (b.id) s.bookings[b.id] = true; });
+      deliveries.forEach(function (d) { if (d.id) s.deliveries[d.id] = true; });
+      orders.forEach(function (o) { if (o.id) s.orders[o.id] = true; });
+      return s;
+    };
     inboxPull().then(function (p) {
       if (!p) return;
-      var list = [];
-      if (Array.isArray(p)) list = p;
-      else if (Array.isArray(p.inbox)) list = p.inbox;
-      else if (p.kind && p.data) list = [p];
-      var i2 = { bookings: {}, deliveries: {} };
-      list.forEach(function (e) { if (e && e.kind && e.data && e.data.id) i2[e.kind + ':' + e.data.id] = true; });
-      inboxSeen = { bookings: {}, deliveries: {} };
-      Object.keys(i2).forEach(function (k) { if (k.indexOf('booking:') === 0) inboxSeen.bookings[k.slice(8)] = true; else if (k.indexOf('delivery:') === 0) inboxSeen.deliveries[k.slice(9)] = true; });
+      inboxSeen = seenLocal();
+      inboxMerge(p);
     });
-    setInterval(function () { inboxPull().then(inboxMerge); }, 15000);
+    setInterval(function () {
+      inboxSeen = seenLocal();
+      inboxPull().then(inboxMerge);
+    }, 15000);
   }
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -838,21 +873,43 @@ function seedOrders() {
     return { seq: 1, orders: [] };
   }
 
-  function loadOrders() {
+function loadOrders() {
     try {
       var raw = JSON.parse(lsGet(OKEY) || 'null');
       if (raw && Array.isArray(raw.orders) && typeof raw.seq === 'number') {
-        orders = raw.orders;
-        orderSeq = raw.seq;
+        orders = raw.orders.map(function (o) {
+          if (!o || typeof o !== 'object') return null;
+          if (!o.id) o.id = 'o' + (o.no || 0) + '-' + (o.createdAt || Date.now());
+          if (['new', 'cooking', 'ready', 'served', 'cancelled'].indexOf(o.status) === -1) o.status = 'new';
+          return o;
+        }).filter(Boolean);
+        orderSeq = Math.max(raw.seq, orders.reduce(function (mx, o) { return Math.max(mx, o.no || 0); }, 0) + 1);
         return;
       }
     } catch (e) {}
-orders = [];
+    orders = [];
     orderSeq = 1;
     saveOrders();
   }
-  function saveOrders() {
+function saveOrders() {
     lsSet(OKEY, JSON.stringify({ seq: orderSeq, orders: orders }));
+  }
+  function pushOrder(o, extra) {
+    var payload = {
+      id: String(o.id || ('o' + (o.no || 0))),
+      no: Number(o.no) || 0,
+      status: o.status,
+      zone: o.zone || '',
+      place: o.place || '',
+      comment: o.comment || '',
+      createdAt: o.createdAt || Date.now(),
+      updatedAt: o.updatedAt || Date.now(),
+      servedAt: o.servedAt || 0,
+      items: Array.isArray(o.items) ? o.items : [],
+      total: Number(o.total) || 0
+    };
+    if (extra) { for (var k in extra) { if (Object.prototype.hasOwnProperty.call(extra, k)) payload[k] = extra[k]; } }
+    try { inboxPush({ kind: 'order', data: payload }); } catch (e) {}
   }
   loadOrders();
 
@@ -1173,18 +1230,20 @@ orders = [];
     for (var i = 0; i < orders.length; i++) if (orders[i].no === no) { o = orders[i]; break; }
     if (!o) return;
     var act = btn.getAttribute('data-act');
-    if (act === 'next') {
+if (act === 'next') {
       if (o.status === 'new') o.status = 'cooking';
       else if (o.status === 'cooking') o.status = 'ready';
       else if (o.status === 'ready') { o.status = 'served'; o.servedAt = Date.now(); }
       o.updatedAt = Date.now();
       saveOrders();
+      pushOrder(o);
       renderOrders();
     } else if (act === 'cancel') {
       if (!window.confirm('Отменить заказ #' + o.no + '?')) return;
-      o.status = 'cancelled';
+o.status = 'cancelled';
       o.updatedAt = Date.now();
       saveOrders();
+      pushOrder(o);
       renderOrders();
       toast('Заказ #' + o.no + ' отменён');
     }
@@ -1283,8 +1342,10 @@ orders = [];
     });
     if (!items.length) return;
     var total = items.reduce(function (s, x) { return s + x.price * x.qty; }, 0);
-    var no = orderSeq++;
+var no = orderSeq++;
+    var oid = 'o' + no + '-' + Date.now();
     orders.push({
+      id: oid,
       no: no,
       status: 'new',
       zone: $('m-zone').value,
@@ -1296,6 +1357,7 @@ orders = [];
       total: total
     });
     saveOrders();
+    pushOrder(orders[orders.length - 1]);
     closeModal();
     switchTab('orders');
     renderOrders();
@@ -1322,9 +1384,11 @@ orders = [];
         name: String(d.name || ''),
         phone: String(d.phone || ''),
         address: String(d.address || ''),
-        order: String(d.order || ''),
+order: String(d.order || ''),
         cart: String(d.cart || ''),
-        total: Number(d.total) || 0
+        total: Number(d.total) || 0,
+        banyaHours: Number(d.banyaHours) || 0,
+        status: (d.status === 'confirmed' || d.status === 'cancelled') ? d.status : 'new'
       });
     });
   }
@@ -1335,28 +1399,43 @@ orders = [];
       contact = '<div class="bk-contact"><a href="tel:+' + escAttr(digits) + '">' + esc(d.phone) + '</a>'
         + '<a href="https://wa.me/' + digits + '" target="_blank" rel="noopener">WhatsApp ↗</a></div>';
     }
-    var meta = '';
+var meta = '';
     if (d.address) meta += '<li><b>Адрес</b><span>' + esc(d.address) + '</span></li>';
     if (d.cart) meta += '<li><b>Корзина</b><span>' + esc(d.cart) + '</span></li>';
-    return '<article class="bk st-new" data-did="' + escAttr(d.id) + '">'
-      + '<div class="bk-head"><div class="bk-name">' + esc(d.name || 'Без имени') + (d.number ? ' <span class="bk-num">№ ' + esc(d.number) + '</span>' : '') + '</div><span class="bk-badge">доставка</span></div>'
+    if (d.banyaHours) meta += '<li><b>Баня</b><span>' + d.banyaHours + ' ч · ' + fmt((d.banyaHours >= 5 ? d.banyaHours - 1 : d.banyaHours) * 1200) + ' ₽</span></li>';
+    var stLabel = d.status === 'confirmed' ? 'подтверждена' : (d.status === 'cancelled' ? 'отменена' : 'новая');
+    var stClass = d.status === 'confirmed' ? 'st-confirmed' : (d.status === 'cancelled' ? 'st-cancelled' : 'st-new');
+    var actions = '<div class="bk-actions">';
+    if (d.status === 'new') {
+      actions += '<button type="button" class="btn sm" data-dact="confirm">Подтвердить</button>'
+        + '<button type="button" class="btn btn-ghost sm" data-dact="cancel">Отменить</button>';
+    } else if (d.status === 'confirmed') {
+      actions += '<button type="button" class="btn btn-ghost sm" data-dact="reopen">В новые</button>'
+        + '<button type="button" class="btn btn-ghost sm" data-dact="cancel">Отменить</button>';
+    } else {
+      actions += '<button type="button" class="btn btn-ghost sm" data-dact="reopen">В новые</button>';
+    }
+    actions += '<button type="button" class="btn btn-ghost sm" data-dact="del">Удалить</button></div>';
+    return '<article class="bk ' + stClass + '" data-did="' + escAttr(d.id) + '">'
+      + '<div class="bk-head"><div class="bk-name">' + esc(d.name || 'Без имени') + (d.number ? ' <span class="bk-num">№ ' + esc(d.number) + '</span>' : '') + '</div><span class="bk-badge">' + stLabel + ' · доставка</span></div>'
       + '<div class="bk-when"><span>🕒 ' + esc(fmtCreated(d.createdAt)) + '</span>' + (d.total ? '<span>💰 ' + fmt(d.total) + ' ₽' + (d.total >= 3000 ? ' · бесплатно' : '') + '</span>' : '') + '</div>'
       + (meta ? '<ul class="bk-meta">' + meta + '</ul>' : '')
       + (d.order ? '<p class="bk-note">✎ ' + esc(d.order) + '</p>' : '')
       + contact
-      + '<div class="bk-actions"><button type="button" class="btn btn-ghost sm" data-dact="del">Удалить</button></div>'
+      + actions
       + '</article>';
   }
   function renderDelivery() {
     loadDeliveries();
     var host = $('dlv-list');
     if (!host) return;
-    var totalSum = 0, free = 0;
-    deliveries.forEach(function (d) { totalSum += d.total || 0; if ((d.total || 0) >= 3000) free++; });
+var totalSum = 0, free = 0, dlvNew = 0;
+    deliveries.forEach(function (d) { totalSum += d.total || 0; if ((d.total || 0) >= 3000) free++; if ((d.status || 'new') === 'new') dlvNew++; });
     if ($('dlv-total')) $('dlv-total').textContent = deliveries.length;
+    if ($('dlv-new-count')) $('dlv-new-count').textContent = dlvNew;
     if ($('dlv-sum')) $('dlv-sum').textContent = fmt(totalSum) + ' ₽';
     if ($('dlv-free')) $('dlv-free').textContent = free;
-    if ($('tab-delivery-count')) $('tab-delivery-count').textContent = deliveries.length;
+    if ($('tab-delivery-count')) $('tab-delivery-count').textContent = dlvNew;
     host.innerHTML = deliveries.length ? deliveries.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).map(deliveryCard).join('')
       : '<p class="empty">Заявок на доставку пока нет. Они появятся здесь, когда гость оформит доставку на сайте (в этом браузере).</p>';
     loadBookings();
@@ -1376,18 +1455,56 @@ orders = [];
       }).join('') : '<p class="empty">Заявок на баню пока нет. Они приходят через форму брони (пожелание «Хочу баню…»).</p>';
     }
   }
-  if ($('dlv-list')) {
+if ($('dlv-list')) {
     $('dlv-list').addEventListener('click', function (e) {
-      var btn = e.target.closest ? e.target.closest('button[data-dact="del"]') : null;
+      var btn = e.target.closest ? e.target.closest('button[data-dact]') : null;
       if (!btn) return;
       var card = btn.closest('.bk');
       if (!card) return;
       var did = card.getAttribute('data-did');
-      if (!window.confirm('Удалить заявку на доставку?')) return;
-      deliveries = deliveries.filter(function (x) { return x.id !== did; });
-      lsSet(DKEY, JSON.stringify(deliveries));
-      renderDelivery();
-      toast('Заявка на доставку удалена');
+      var d = null;
+      for (var i = 0; i < deliveries.length; i++) if (deliveries[i].id === did) { d = deliveries[i]; break; }
+      if (!d) return;
+      var act = btn.getAttribute('data-dact');
+      if (act === 'del') {
+        if (!window.confirm('Удалить заявку на доставку?')) return;
+        deliveries = deliveries.filter(function (x) { return x.id !== did; });
+        lsSet(DKEY, JSON.stringify(deliveries));
+        renderDelivery();
+        toast('Заявка на доставку удалена');
+        return;
+      }
+      if (act === 'cancel') {
+        if (!window.confirm('Отменить доставку от ' + (d.name || 'гостя') + '?')) return;
+        d.status = 'cancelled';
+        lsSet(DKEY, JSON.stringify(deliveries));
+        try { inboxPush({ kind: 'delivery', data: { id: d.id, status: 'cancelled' } }); } catch (err) {}
+        renderDelivery();
+        toast('Доставка отменена');
+        return;
+      }
+      if (act === 'confirm') {
+        d.status = 'confirmed';
+        lsSet(DKEY, JSON.stringify(deliveries));
+        try { inboxPush({ kind: 'delivery', data: { id: d.id, status: 'confirmed' } }); } catch (err) {}
+        renderDelivery();
+        var dg = phoneDigits(d.phone);
+        if (dg) {
+          var guestWa = 'https://wa.me/' + dg + '?text=' + encodeURIComponent('Здравствуйте, ' + (d.name || 'гость') + '! Это ресторан «Юбилейный». Ваша доставка' + (d.number ? ' № ' + d.number : '') + ' подтверждена. Ждём вас! Телефон доставки: +7 (960) 039-78-88.');
+          toast('Доставка подтверждена — открываю WhatsApp гостю');
+          window.open(guestWa, '_blank', 'noopener');
+        } else {
+          toast('Доставка подтверждена');
+        }
+        return;
+      }
+      if (act === 'reopen') {
+        d.status = 'new';
+        lsSet(DKEY, JSON.stringify(deliveries));
+        try { inboxPush({ kind: 'delivery', data: { id: d.id, status: 'new' } }); } catch (err) {}
+        renderDelivery();
+        toast('Доставка возвращена в новые');
+      }
     });
   }
 
