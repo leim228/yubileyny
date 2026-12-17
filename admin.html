@@ -694,9 +694,6 @@ function inboxMerge(p) {
     });
     if (changed) { saveBookings(); try { lsSet(DKEY, JSON.stringify(deliveries)); } catch (e) {} renderBookings(); renderDelivery(); }
   }
-    });
-    if (changed) { saveBookings(); try { lsSet(DKEY, JSON.stringify(deliveries)); } catch (e) {} renderBookings(); renderDelivery(); }
-  }
   function inboxBoot() {
     inboxPull().then(function (p) {
       if (!p) return;
