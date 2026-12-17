@@ -4,7 +4,7 @@
 <head>
 <script>
 (function () {
-  var BUILD_VERSION = 'v11';
+  var BUILD_VERSION = 'v12';
   try {
     if (location.search.indexOf('v=' + BUILD_VERSION) === -1) {
       if (location.search) {
@@ -1720,7 +1720,7 @@ if ($('dlv-list')) {
         var nameEl = card.querySelector('.bk-name');
         var nm = nameEl ? nameEl.textContent.replace(/\s*№.*$/, '').trim() : 'гость';
         toast('Баня подтверждена');
-        window.open('https://wa.me/' + (phoneDigits(card.querySelector('.bk-contact a[href^="tel:"]') ? '7903' : '7903')) + '?text=' + encodeURIComponent('Здравствуйте, ' + (nm || 'гость') + '! Это ресторан «Юбилейный». Ваша бронь бани подтверждена.'), '_blank', 'noopener');
+        window.open('https://wa.me/79871594888?text=' + encodeURIComponent('Здравствуйте, ' + (nm || 'гость') + '! Это ресторан «Юбилейный». Ваша бронь бани подтверждена.'), '_blank', 'noopener');
       } else if (act === 'cancel') {
         toast('Заявка на баню отменена');
       } else if (act === 'reopen') {
