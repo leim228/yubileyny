@@ -1,10 +1,10 @@
-<!-- build: v3 -->
+<!-- build: v4 -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <script>
 (function () {
-  var BUILD_VERSION = 'v3';
+  var BUILD_VERSION = 'v4';
   try {
     if (location.search.indexOf('v=' + BUILD_VERSION) === -1) {
       if (location.search) {
@@ -417,7 +417,7 @@ body.auth-locked{overflow:hidden}
     <div class="board-bar">
       <p class="hint">Двигайте заказ по статусам кнопками на карточке. Таймеры идут в реальном времени, просроченные заказы подсвечиваются.</p>
       <div class="board-actions">
-        <button type="button" class="btn btn-ghost" id="btn-reset-orders" title="Вернуть демонстрационные заказы">Сбросить демо</button>
+        <button type="button" class="btn btn-ghost" id="btn-reset-orders" title="Удалить все заказы">Удалить заказы</button>
         <button type="button" class="btn" id="btn-new-order">+ Новый заказ</button>
       </div>
     </div>
