@@ -1,10 +1,10 @@
-<!-- build: v4 -->
+<!-- build: v6 -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <script>
 (function () {
-  var BUILD_VERSION = 'v4';
+  var BUILD_VERSION = 'v7';
   try {
     if (location.search.indexOf('v=' + BUILD_VERSION) === -1) {
       if (location.search) {
@@ -804,6 +804,7 @@ function inboxMerge(p) {
     return { min: min, max: max };
   }
 
+var PKEY = 'yubileyny_prices_v1';
   var prices = {};
   function loadPrices() {
     var out = {};
@@ -829,6 +830,7 @@ function inboxMerge(p) {
   prices = loadPrices();
 
   /* ---------- заказы ---------- */
+var OKEY = 'yubileyny_orders_v1';
   var orders = [];
   var orderSeq = 1027;
 
@@ -845,11 +847,10 @@ function seedOrders() {
         return;
       }
     } catch (e) {}
-    orders = [];
+orders = [];
     orderSeq = 1;
     saveOrders();
   }
-    function mk(no, status, zone, place, comment, createdAgoMin, updatedAgoMin, items) {
   function saveOrders() {
     lsSet(OKEY, JSON.stringify({ seq: orderSeq, orders: orders }));
   }
@@ -2031,7 +2032,7 @@ function seedOrders() {
   function setAuthed() { try { sessionStorage.setItem(AUTH_SESSION, '1'); } catch (e) {} }
   function clearAuthed() { try { sessionStorage.removeItem(AUTH_SESSION); } catch (e) {} }
 
-  function bootPanel() {
+function bootPanel() {
     /* ---------- старт ---------- */
     renderOrders();
     loadBookings();
@@ -2055,7 +2056,7 @@ function enterPanel() {
     inboxBoot();
   }
 
-  enterPanel();
+enterPanel();
   /* кнопка «Выйти» в шапке */
   var logoutBtn = $('logout-btn');
   if (logoutBtn) logoutBtn.addEventListener('click', function () {
