@@ -4,7 +4,7 @@
 <head>
 <script>
 (function () {
-  var BUILD_VERSION = 'v9';
+  var BUILD_VERSION = 'v10';
   try {
     if (location.search.indexOf('v=' + BUILD_VERSION) === -1) {
       if (location.search) {
@@ -713,7 +713,9 @@ function inboxMerge(p) {
 } else if (entry.kind === 'delivery' && d.id) {
         var dexists = deliveries.filter(function (x) { return x.id === d.id; })[0];
         if (dexists) {
-          if (d.status === 'confirmed' || d.status === 'cancelled' || d.status === 'new') { dexists.status = d.status; changed = true; }
+          if (['confirmed', 'cancelled', 'new', 'courier', 'handed'].indexOf(d.status) !== -1) { dexists.status = d.status; changed = true; }
+          if (typeof d.courierAt === 'number') { dexists.courierAt = d.courierAt; changed = true; }
+          if (typeof d.handedAt === 'number') { dexists.handedAt = d.handedAt; changed = true; }
         } else if (!inboxSeen.deliveries[d.id]) {
           inboxSeen.deliveries[d.id] = true;
           deliveries.push({
@@ -721,7 +723,9 @@ function inboxMerge(p) {
             name: String(d.name || ''), phone: String(d.phone || ''), address: String(d.address || ''),
             order: String(d.order || ''), cart: String(d.cart || ''), total: Number(d.total) || 0,
             banyaHours: Number(d.banyaHours) || 0,
-            status: (d.status === 'confirmed' || d.status === 'cancelled') ? d.status : 'new'
+            status: (['confirmed', 'cancelled', 'courier', 'handed'].indexOf(d.status) !== -1) ? d.status : 'new',
+            courierAt: Number(d.courierAt) || 0,
+            handedAt: Number(d.handedAt) || 0
           });
           changed = true;
         }
@@ -895,6 +899,7 @@ function loadOrders() {
           if (!o || typeof o !== 'object') return null;
           if (!o.id) o.id = 'o' + (o.no || 0) + '-' + (o.createdAt || Date.now());
           if (['new', 'cooking', 'ready', 'served', 'cancelled'].indexOf(o.status) === -1) o.status = 'new';
+          if (isRemoved('order', o.id)) return null;
           return o;
         }).filter(Boolean);
         orderSeq = Math.max(raw.seq, orders.reduce(function (mx, o) { return Math.max(mx, o.no || 0); }, 0) + 1);
@@ -908,6 +913,25 @@ function loadOrders() {
 function saveOrders() {
     lsSet(OKEY, JSON.stringify({ seq: orderSeq, orders: orders }));
   }
+var REMOVED_KEY = 'yubileyny_removed_v1';
+  function removedLoad() {
+    try {
+      var raw = JSON.parse(lsGet(REMOVED_KEY) || 'null');
+      if (raw && Array.isArray(raw.ids)) return raw.ids;
+    } catch (e) {}
+    return [];
+  }
+  function removedSave(ids) {
+    try { lsSet(REMOVED_KEY, JSON.stringify({ ids: ids })); } catch (e) {}
+  }
+  function markRemoved(kind, id) {
+    var ids = removedLoad();
+    ids.push(kind + ':' + id);
+    removedSave(ids);
+  }
+  function isRemoved(kind, id) {
+    return removedLoad().indexOf(kind + ':' + id) !== -1;
+  }
   function pushOrder(o, extra) {
     var payload = {
       id: String(o.id || ('o' + (o.no || 0))),
@@ -919,6 +943,8 @@ function saveOrders() {
       createdAt: o.createdAt || Date.now(),
       updatedAt: o.updatedAt || Date.now(),
       servedAt: o.servedAt || 0,
+      deliveryId: o.deliveryId || '',
+      number: o.number || '',
       items: Array.isArray(o.items) ? o.items : [],
       total: Number(o.total) || 0
     };
@@ -954,13 +980,18 @@ function saveOrders() {
     }).join('');
 var zone = esc(o.zone + (o.place ? ' · ' + o.place : ''));
     var numLabel = (o.no && o.no > 0) ? ('#' + o.no) : (o.number ? ('#' + esc(o.number)) : 'сайт');
+    var isDlv = !!(o.deliveryId || /достав/i.test(o.zone || ''));
     var nextLabel = o.status === 'new' ? 'Начать готовить' : (o.status === 'cooking' ? 'Готов к выдаче' : 'Выдан гостю');
-    return '<article class="order" data-no="' + o.no + '" data-status="' + o.status + '" data-created="' + o.createdAt + '">'
-      + '<div class="order-head"><div><div class="order-num">' + numLabel + '</div><div class="order-zone">' + zone + '</div></div>'
-      + '<div class="order-timer">⏱ <span class="timer">' + fmtElapsed(Date.now() - o.createdAt) + '</span></div></div>'
+    var courierBtn = (isDlv && o.status === 'ready')
+      ? '<button type="button" class="btn sm" data-act="courier">🛵 Передать курьеру</button>'
+      : '';
+    return '<article class="order' + (isDlv ? ' is-dlv' : '') + '" data-no="' + o.no + '" data-oid="' + escAttr(o.id || '') + '" data-status="' + o.status + '" data-created="' + o.createdAt + '">'
+      + '<div class="order-head"><div><div class="order-num">' + numLabel + (isDlv ? ' <span class="order-kind">доставка</span>' : '') + '</div><div class="order-zone">' + zone + '</div></div>'
+      + '<div class="order-timer">🕒 ' + fmtTime(o.createdAt) + ' · ⏱ <span class="timer">' + fmtElapsed(Date.now() - o.createdAt) + '</span></div></div>'
       + '<ul class="order-items">' + itemsHtml + '</ul>'
       + (o.comment ? '<p class="order-note">✎ ' + esc(o.comment) + '</p>' : '')
       + '<div class="order-total"><span>Итого</span><b>' + fmt(o.total) + ' ₽</b></div>'
+      + courierBtn
       + '<div class="order-actions"><button type="button" class="btn sm" data-act="next">' + nextLabel + ' →</button>'
       + '<button type="button" class="btn btn-ghost sm" data-act="cancel" aria-label="Отменить заказ" title="Отменить заказ">✕</button></div>'
       + '</article>';
@@ -987,7 +1018,7 @@ var zone = esc(o.zone + (o.place ? ' · ' + o.place : ''));
       arch.innerHTML = archive.map(function (o) {
         var cnt = o.items.reduce(function (s, x) { return s + x.qty; }, 0);
         var state = o.status === 'cancelled' ? '<span class="a-state cancel">отменён</span>' : '<span class="a-state">выдан в ' + fmtTime(o.servedAt || o.updatedAt) + '</span>';
-        return '<div class="archive-item"><b>#' + o.no + '</b>' + state + '<span>' + esc(o.zone + (o.place ? ' · ' + o.place : '')) + '</span>'
+        return '<div class="archive-item"><b>' + ((o.no && o.no > 0) ? ('#' + o.no) : (o.number ? ('#' + esc(o.number)) : 'сайт')) + '</b>' + state + '<span>' + esc(o.zone + (o.place ? ' · ' + o.place : '')) + '</span>'
           + '<span>' + cnt + ' поз.</span><span class="a-total">' + fmt(o.total) + ' ₽</span></div>';
       }).join('');
     }
@@ -1241,10 +1272,35 @@ var zone = esc(o.zone + (o.place ? ' · ' + o.place : ''));
     var card = btn.closest('.order');
     if (!card) return;
     var no = Number(card.getAttribute('data-no'));
+    var oid = card.getAttribute('data-oid') || '';
     var o = null;
-    for (var i = 0; i < orders.length; i++) if (orders[i].no === no) { o = orders[i]; break; }
+    if (oid) { for (var j = 0; j < orders.length; j++) if (String(orders[j].id) === oid) { o = orders[j]; break; } }
+    if (!o) { for (var i = 0; i < orders.length; i++) if (orders[i].no === no) { o = orders[i]; break; } }
     if (!o) return;
     var act = btn.getAttribute('data-act');
+    if (act === 'courier') {
+      o.status = 'served';
+      o.servedAt = Date.now();
+      o.updatedAt = Date.now();
+      saveOrders();
+      pushOrder(o);
+      loadDeliveries();
+      var dl = null;
+      for (var k = 0; k < deliveries.length; k++) {
+        if ((o.deliveryId && String(deliveries[k].id) === String(o.deliveryId)) || (o.number && deliveries[k].number && deliveries[k].number === o.number)) { dl = deliveries[k]; break; }
+      }
+      if (dl) {
+        dl.status = 'courier';
+        dl.courierAt = Date.now();
+        lsSet(DKEY, JSON.stringify(deliveries));
+        try { inboxPush({ kind: 'delivery', data: { id: dl.id, status: 'courier', courierAt: dl.courierAt } }); } catch (err) {}
+      }
+      renderOrders();
+      renderDelivery();
+      if (typeof switchTab === 'function') switchTab('delivery');
+      toast('Заказ передан в доставку');
+      return;
+    }
 if (act === 'next') {
       if (o.status === 'new') o.status = 'cooking';
       else if (o.status === 'cooking') o.status = 'ready';
@@ -1389,11 +1445,13 @@ var no = orderSeq++;
       if (Array.isArray(raw)) list = raw;
       else if (raw && Array.isArray(raw.items)) list = raw.items;
     } catch (e) {}
-    deliveries = [];
+deliveries = [];
     list.forEach(function (d) {
       if (!d || typeof d !== 'object') return;
+      var did = String(d.id || ('d' + (d.createdAt || Date.now()) + Math.floor(Math.random() * 1000)));
+      if (isRemoved('delivery', did)) return;
       deliveries.push({
-        id: String(d.id || ('d' + (d.createdAt || Date.now()) + Math.floor(Math.random() * 1000))),
+        id: did,
         number: String(d.number || ''),
         createdAt: Number(d.createdAt) || Date.now(),
         name: String(d.name || ''),
@@ -1403,7 +1461,9 @@ order: String(d.order || ''),
         cart: String(d.cart || ''),
         total: Number(d.total) || 0,
         banyaHours: Number(d.banyaHours) || 0,
-        status: (d.status === 'confirmed' || d.status === 'cancelled') ? d.status : 'new'
+        status: (['confirmed', 'cancelled', 'courier', 'handed'].indexOf(d.status) !== -1) ? d.status : 'new',
+        courierAt: Number(d.courierAt) || 0,
+        handedAt: Number(d.handedAt) || 0
       });
     });
   }
@@ -1418,10 +1478,18 @@ var meta = '';
     if (d.address) meta += '<li><b>Адрес</b><span>' + esc(d.address) + '</span></li>';
     if (d.cart) meta += '<li><b>Корзина</b><span>' + esc(d.cart) + '</span></li>';
     if (d.banyaHours) meta += '<li><b>Баня</b><span>' + d.banyaHours + ' ч · ' + fmt((d.banyaHours >= 5 ? d.banyaHours - 1 : d.banyaHours) * 1200) + ' ₽</span></li>';
-    var stLabel = d.status === 'confirmed' ? 'подтверждена' : (d.status === 'cancelled' ? 'отменена' : 'новая');
-    var stClass = d.status === 'confirmed' ? 'st-confirmed' : (d.status === 'cancelled' ? 'st-cancelled' : 'st-new');
+    var stLabel = d.status === 'handed' ? 'передан курьеру' : (d.status === 'courier' ? 'в доставке' : (d.status === 'confirmed' ? 'подтверждена' : (d.status === 'cancelled' ? 'отменена' : 'новая')));
+    var stClass = (d.status === 'handed' || d.status === 'confirmed' || d.status === 'courier') ? 'st-confirmed' : (d.status === 'cancelled' ? 'st-cancelled' : 'st-new');
+    var whenLine = '<div class="bk-when"><span>🕒 ' + esc(fmtCreated(d.createdAt)) + '</span>' + (d.total ? '<span>💰 ' + fmt(d.total) + ' ₽' + (d.total >= 3000 ? ' · бесплатно' : '') + '</span>' : '') + '</div>';
+    if (d.courierAt) whenLine += '<div class="order-timer">🛵 передан в доставку: ' + esc(fmtCreated(d.courierAt)) + '</div>';
+    if (d.handedAt) whenLine += '<div class="order-timer">✅ передан курьеру: ' + esc(fmtCreated(d.handedAt)) + '</div>';
     var actions = '<div class="bk-actions">';
-    if (d.status === 'new') {
+    if (d.status === 'courier') {
+      actions += '<button type="button" class="btn sm" data-dact="handed">Передан курьеру</button>'
+        + '<button type="button" class="btn btn-ghost sm" data-dact="cancel">Отменить</button>';
+    } else if (d.status === 'handed') {
+      actions += '<button type="button" class="btn btn-ghost sm" data-dact="reopen">Вернуть в доставку</button>';
+    } else if (d.status === 'new') {
       actions += '<button type="button" class="btn sm" data-dact="confirm">Подтвердить</button>'
         + '<button type="button" class="btn btn-ghost sm" data-dact="cancel">Отменить</button>';
     } else if (d.status === 'confirmed') {
@@ -1433,7 +1501,7 @@ var meta = '';
     actions += '<button type="button" class="btn btn-ghost sm" data-dact="del">Удалить</button></div>';
     return '<article class="bk ' + stClass + '" data-did="' + escAttr(d.id) + '">'
       + '<div class="bk-head"><div class="bk-name">' + esc(d.name || 'Без имени') + (d.number ? ' <span class="bk-num">№ ' + esc(d.number) + '</span>' : '') + '</div><span class="bk-badge">' + stLabel + ' · доставка</span></div>'
-      + '<div class="bk-when"><span>🕒 ' + esc(fmtCreated(d.createdAt)) + '</span>' + (d.total ? '<span>💰 ' + fmt(d.total) + ' ₽' + (d.total >= 3000 ? ' · бесплатно' : '') + '</span>' : '') + '</div>'
+      + whenLine
       + (meta ? '<ul class="bk-meta">' + meta + '</ul>' : '')
       + (d.order ? '<p class="bk-note">✎ ' + esc(d.order) + '</p>' : '')
       + contact
@@ -1444,14 +1512,23 @@ var meta = '';
     loadDeliveries();
     var host = $('dlv-list');
     if (!host) return;
+    var list = deliveries.filter(function (d) {
+      if (d.status === 'cancelled') return true;
+      var lo = null;
+      for (var i = 0; i < orders.length; i++) {
+        if (orders[i].deliveryId && String(orders[i].deliveryId) === String(d.id)) { lo = orders[i]; break; }
+      }
+      if (lo && lo.status !== 'served') return false;
+      return true;
+    });
 var totalSum = 0, free = 0, dlvNew = 0;
-    deliveries.forEach(function (d) { totalSum += d.total || 0; if ((d.total || 0) >= 3000) free++; if ((d.status || 'new') === 'new') dlvNew++; });
-    if ($('dlv-total')) $('dlv-total').textContent = deliveries.length;
+    list.forEach(function (d) { totalSum += d.total || 0; if ((d.total || 0) >= 3000) free++; if ((d.status || 'new') === 'new' || d.status === 'courier') dlvNew++; });
+    if ($('dlv-total')) $('dlv-total').textContent = list.length;
     if ($('dlv-new-count')) $('dlv-new-count').textContent = dlvNew;
     if ($('dlv-sum')) $('dlv-sum').textContent = fmt(totalSum) + ' ₽';
     if ($('dlv-free')) $('dlv-free').textContent = free;
 if ($('tab-delivery-count')) $('tab-delivery-count').textContent = dlvNew;
-    host.innerHTML = deliveries.length ? deliveries.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).map(deliveryCard).join('')
+    host.innerHTML = list.length ? list.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).map(deliveryCard).join('')
       : '<p class="empty">Заявок на доставку пока нет. Они появятся здесь, когда гость оформит доставку на сайте (в этом браузере).</p>';
   }
   function banyaCard(d) {
@@ -1564,10 +1641,21 @@ if ($('dlv-list')) {
         }
         return;
       }
+      if (act === 'handed') {
+        d.status = 'handed';
+        d.handedAt = Date.now();
+        lsSet(DKEY, JSON.stringify(deliveries));
+        try { inboxPush({ kind: 'delivery', data: { id: d.id, status: 'handed', handedAt: d.handedAt } }); } catch (err) {}
+        renderDelivery();
+        toast('Отмечено: передан курьеру');
+        return;
+      }
       if (act === 'reopen') {
         d.status = 'new';
+        d.handedAt = 0;
+        d.courierAt = 0;
         lsSet(DKEY, JSON.stringify(deliveries));
-        try { inboxPush({ kind: 'delivery', data: { id: d.id, status: 'new' } }); } catch (err) {}
+        try { inboxPush({ kind: 'delivery', data: { id: d.id, status: 'new', handedAt: 0, courierAt: 0 } }); } catch (err) {}
         renderDelivery();
         toast('Доставка возвращена в новые');
       }
