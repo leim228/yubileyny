@@ -2806,9 +2806,7 @@ footer .note-hand{color:#d9c6a8}
       var cur = note.value.trim();
       note.value = cur ? (cur + '\n' + line) : line;
     }
-    var book = document.getElementById('book');
-    if (book) book.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(function () { var n = document.getElementById('f-name'); if (n) n.focus(); }, 420);
+    setTimeout(function () { var n = document.getElementById('f-name'); if (n) n.focus(); },420);
   }
   function renderHits() {
     var grid = document.getElementById('hit-week-grid');
