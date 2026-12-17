@@ -835,41 +835,6 @@ function seedOrders() {
     saveOrders();
   }
     function mk(no, status, zone, place, comment, createdAgoMin, updatedAgoMin, items) {
-      var o = {
-        no: no, status: status, zone: zone, place: place, comment: comment,
-        createdAt: now - createdAgoMin * 60000,
-        updatedAt: now - updatedAgoMin * 60000,
-        items: items
-      };
-      if (status === 'served') o.servedAt = now - updatedAgoMin * 60000;
-      o.total = items.reduce(function (s, x) { return s + x.price * x.qty; }, 0);
-      return o;
-    }
-    return {
-      seq: 1027,
-      orders: [
-        mk(1026, 'new', 'Зал', 'столик 5', '', 2.5, 2.5, [it('Салат «Юбилейный»', 1), it('Форель с овощами', 1), it('Салат «Нубар»', 1)]),
-        mk(1025, 'cooking', 'Сад / беседка', 'беседка 2', 'шашлык без лука', 9, 5, [it('Ассорти шашлыка', 1), it('Салат «Тёщин язык»', 2), it('Дорадо', 1)]),
-        mk(1024, 'ready', 'Летняя веранда', 'столик 8', '', 14, 2, [it('Пирамида Хеопса', 1), it('Медальон по-бакински', 1), it('Салат с хрустящими баклажанами', 1)]),
-        mk(1023, 'served', 'Навынос', 'Ильдар', '', 42, 20, [it('Салат «Инджи»', 1), it('Треска по-арабски', 1)])
-      ]
-    };
-  }
-
-  function loadOrders() {
-    try {
-      var raw = JSON.parse(lsGet(OKEY) || 'null');
-      if (raw && Array.isArray(raw.orders) && typeof raw.seq === 'number') {
-        orders = raw.orders;
-        orderSeq = raw.seq;
-        return;
-      }
-    } catch (e) {}
-    var seed = seedOrders();
-    orders = seed.orders;
-    orderSeq = seed.seq;
-    saveOrders();
-  }
   function saveOrders() {
     lsSet(OKEY, JSON.stringify({ seq: orderSeq, orders: orders }));
   }
