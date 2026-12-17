@@ -656,6 +656,16 @@ footer{padding:52px 0 40px;background:var(--paper-2);border-top:2px solid var(--
   transition:transform .15s ease;
 }
 .lb-close:hover{transform:rotate(8deg) scale(1.06)}
+/* ---------- модалка брони бани ---------- */
+.banya-modal .lightbox-inner{max-width:min(540px,100%);padding:22px 22px 22px}
+.banya-modal h3{font-family:'Caveat',cursive;font-weight:700;font-size:34px;line-height:1;margin:0 0 4px;color:var(--wine)}
+.banya-modal .bm-sub{margin:0 0 12px;font-family:'Neucha',cursive;font-size:15.5px;color:var(--ink-soft)}
+.banya-modal .banya-count{margin:0 0 14px}
+.banya-modal .bm-hours-note{margin:0 0 10px;font-family:'Neucha',cursive;font-size:14.5px;color:var(--wine)}
+.banya-modal .form-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.banya-modal .done{margin-top:14px}
+.banya-modal .bm-wa{margin-top:10px;display:inline-block}
+.banya-modal .consent{margin-top:12px}
 
 /* ---------- вопросы-записки ---------- */
 .faq{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px;align-items:start}
@@ -2822,6 +2832,73 @@ footer .note-hand{color:#d9c6a8}
   </div>
 </div>
 
+<div class="lightbox banya-modal" id="banya-modal" role="dialog" aria-modal="true" aria-labelledby="bm-title" hidden>
+  <div class="lightbox-inner">
+    <button type="button" class="lb-close" id="bm-close" aria-label="Закрыть">×</button>
+    <h3 id="bm-title">🔥 Забронировать баню на дровах</h3>
+    <p class="bm-sub">1200 ₽/час · до 5 человек · 5-й час — бесплатно</p>
+    <form id="banya-modal-form" novalidate>
+      <div class="banya-count" id="bm-hours-box">
+        <div class="bc-row">
+          <button type="button" class="bc-btn" data-bm="-1" aria-label="Меньше часов">−</button>
+          <span class="bc-hours"><b id="bm-h">2</b> часа</span>
+          <button type="button" class="bc-btn" data-bm="1" aria-label="Больше часов">+</button>
+        </div>
+        <p class="bc-summary" id="bm-sum"></p>
+      </div>
+      <div class="fields">
+        <div class="field">
+          <label for="bm-name">Как вас зовут</label>
+          <input id="bm-name" name="bmname" type="text" placeholder="Имя" autocomplete="name" required>
+          <span class="err" id="bm-err-name" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="bm-phone">Телефон</label>
+          <input id="bm-phone" name="bmphone" type="tel" placeholder="+7 ___ ___-__-__" autocomplete="tel" required>
+          <span class="err" id="bm-err-phone" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="bm-date">Дата</label>
+          <input id="bm-date" name="bmdate" type="date">
+        </div>
+        <div class="field">
+          <label for="bm-time">Время</label>
+          <select id="bm-time" name="bmtime">
+            <option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option>
+            <option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option>
+            <option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option>
+            <option>17:00</option><option>17:30</option><option selected>18:00</option><option>18:30</option>
+            <option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option>
+            <option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option>
+            <option>23:00</option><option>23:30</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="bm-guests">Гостей</label>
+          <input id="bm-guests" name="bmguests" type="number" min="1" max="5" placeholder="2">
+        </div>
+        <div class="field full">
+          <label for="bm-note">Пожелания</label>
+          <textarea id="bm-note" name="bmnote" rows="2" placeholder="Например: паримся с 18:00, нужны веники"></textarea>
+        </div>
+      </div>
+      <label class="consent" for="bm-consent">
+        <input type="checkbox" id="bm-consent" name="bmconsent">
+        <span>Даю согласие на обработку персональных данных для обработки моей заявки в соответствии с <a href="#privacy">политикой конфиденциальности</a>.</span>
+      </label>
+      <span class="err" id="bm-err-consent" aria-live="polite"></span>
+      <div class="form-actions">
+        <button class="btn" type="submit" id="bm-submit">Забронировать баню</button>
+        <a class="btn btn-ghost" id="bm-wa" href="https://wa.me/79871594888" target="_blank" rel="noopener">Написать в WhatsApp</a>
+      </div>
+      <div class="done" id="bm-done" role="status" aria-live="polite">
+        <strong class="done-title" id="bm-done-title">Заявка принята</strong>
+        <span id="bm-done-text"></span>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -4118,16 +4195,7 @@ footer .note-hand{color:#d9c6a8}
     }
   } catch (e) {}
 
-  /* кнопки бани: подставить пожелание в форму брони */
-  function bindBanyaBtn(id, line) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener('click', function (e) {
-      e.preventDefault();
-      goBookingNote(line);
-    });
-  }
-  /* калькулятор часов бани */
+  /* калькулятор часов бани на вкладке */
   var bcHours = 2, BC_PRICE = 1200;
   var bcEl = document.getElementById('banya-count');
   function renderBanyaCount() {
@@ -4151,7 +4219,172 @@ footer .note-hand{color:#d9c6a8}
     });
     renderBanyaCount();
   }
-  bindBanyaBtn('banya-book-btn', 'Хочу забронировать баню на дровах');
+
+  /* отдельное всплывающее окно брони бани: не уводит к форме №8 */
+  var banyaModal = document.getElementById('banya-modal');
+  var bmForm = document.getElementById('banya-modal-form');
+  var bmHours = 2;
+  function bmCalc(h) {
+    h = Math.max(1, Math.min(8, h | 0));
+    var free = h >= 5 ? 1 : 0;
+    var pay = h - free;
+    return { hours: h, free: free, pay: pay, price: pay * BC_PRICE };
+  }
+  function renderBmHours() {
+    var hEl = document.getElementById('bm-h');
+    if (hEl) hEl.textContent = bmHours;
+    var sEl = document.getElementById('bm-sum');
+    if (!sEl) return;
+    var c = bmCalc(bmHours);
+    sEl.innerHTML = c.free > 0
+      ? ('Вы платите за <b>' + c.pay + ' ч</b> = <b>' + c.price + ' ₽</b> · <b>' + c.free + ' ч</b> в подарок 🎉')
+      : ('Баня на <b>' + bmHours + ' ч</b> = <b>' + c.price + ' ₽</b>');
+  }
+  function openBanyaModal(prefillNote) {
+    if (!banyaModal) return;
+    bmHours = Math.min(8, Math.max(1, bcHours || 2));
+    renderBmHours();
+    var doneBox = document.getElementById('bm-done');
+    if (doneBox) doneBox.classList.remove('on');
+    var errC = document.getElementById('bm-err-consent');
+    if (errC) errC.textContent = '';
+    var noteF = document.getElementById('bm-note');
+    if (noteF) {
+      if (prefillNote) noteF.value = prefillNote;
+      else if (noteF.value === 'Хочу баню на дровах + еду из ресторана') noteF.value = '';
+    }
+    banyaModal.hidden = false;
+    requestAnimationFrame(function () { banyaModal.classList.add('on'); });
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () { var n = document.getElementById('bm-name'); if (n) n.focus(); }, 60);
+  }
+  function closeBanyaModal() {
+    if (!banyaModal) return;
+    banyaModal.classList.remove('on');
+    document.body.style.overflow = '';
+    setTimeout(function () { banyaModal.hidden = true; }, 220);
+  }
+  if (banyaModal) {
+    var bmClose = document.getElementById('bm-close');
+    if (bmClose) bmClose.addEventListener('click', closeBanyaModal);
+    banyaModal.addEventListener('click', function (e) { if (e.target === banyaModal) closeBanyaModal(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !banyaModal.hidden) closeBanyaModal();
+    });
+    var bmHoursBox = document.getElementById('bm-hours-box');
+    if (bmHoursBox) bmHoursBox.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.bc-btn') : null;
+      if (!b) return;
+      bmHours = Math.min(8, Math.max(1, bmHours + Number(b.getAttribute('data-bm'))));
+      renderBmHours();
+    });
+    var bmDate = document.getElementById('bm-date');
+    if (bmDate) {
+      var tbm = new Date();
+      bmDate.min = tbm.getFullYear() + '-' + (tbm.getMonth() < 9 ? '0' : '') + (tbm.getMonth() + 1) + '-' + (tbm.getDate() < 10 ? '0' : '') + tbm.getDate();
+    }
+  }
+  if (bmForm) {
+    var bmNameEl = document.getElementById('bm-name');
+    var bmPhoneEl = document.getElementById('bm-phone');
+    var bmErrNameEl = document.getElementById('bm-err-name');
+    var bmErrPhoneEl = document.getElementById('bm-err-phone');
+    if (bmNameEl) bmNameEl.addEventListener('input', function () { setErr(bmNameEl, bmErrNameEl, ''); });
+    if (bmPhoneEl) bmPhoneEl.addEventListener('input', function () { setErr(bmPhoneEl, bmErrPhoneEl, ''); });
+    var bmConsentInit = document.getElementById('bm-consent');
+    if (bmConsentInit) bmConsentInit.addEventListener('change', function () {
+      var ec = document.getElementById('bm-err-consent');
+      if (ec) ec.textContent = '';
+      if (bmConsentInit.closest('.consent')) bmConsentInit.closest('.consent').classList.remove('bad');
+    });
+    bmForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var nmEl = document.getElementById('bm-name');
+      var phEl = document.getElementById('bm-phone');
+      var nErr = document.getElementById('bm-err-name');
+      var pErr = document.getElementById('bm-err-phone');
+      var ok = true;
+      if (!nmEl.value.trim()) ok = setErr(nmEl, nErr, 'Напишите, как к вам обращаться') && ok;
+      else setErr(nmEl, nErr, '');
+      var dg = phEl.value.replace(/\D/g, '');
+      if (!phEl.value.trim()) ok = setErr(phEl, pErr, 'Без телефона не перезвоним') && ok;
+      else if (dg.length < 10) ok = setErr(phEl, pErr, 'Похоже, в номере не хватает цифр') && ok;
+      else setErr(phEl, pErr, '');
+      var bmConsent = document.getElementById('bm-consent');
+      var bmErrConsent = document.getElementById('bm-err-consent');
+      if (bmConsent && !bmConsent.checked) {
+        if (bmErrConsent) bmErrConsent.textContent = 'Поставьте галочку согласия на обработку персональных данных';
+        if (bmConsent.closest('.consent')) bmConsent.closest('.consent').classList.add('bad');
+        ok = false;
+      } else if (bmConsent) {
+        if (bmErrConsent) bmErrConsent.textContent = '';
+        if (bmConsent.closest('.consent')) bmConsent.closest('.consent').classList.remove('bad');
+      }
+      if (!ok) { var firstBad = bmForm.querySelector('.bad'); if (firstBad) firstBad.focus(); return; }
+      var dEl = document.getElementById('bm-date');
+      var tEl = document.getElementById('bm-time');
+      var gEl = document.getElementById('bm-guests');
+      var nEl = document.getElementById('bm-note');
+      var dateVal = dEl && dEl.value ? dEl.value : '';
+      var timeVal = tEl ? tEl.value : '';
+      var guestsVal = gEl && gEl.value ? gEl.value.trim() : '';
+      var wishes = nEl ? nEl.value.trim() : '';
+      var dateRu = '';
+      if (dateVal) { var dp = dateVal.split('-'); dateRu = dp.length === 3 ? dp[2] + '.' + dp[1] + '.' + dp[0] : dateVal; }
+      var hc = bmCalc(bmHours);
+      var now = new Date();
+      var p2b = function (n) { return (n < 10 ? '0' : '') + n; };
+      var bkNum = 'БН-' + p2b(now.getDate()) + p2b(now.getMonth() + 1) + '-' + p2b(now.getHours()) + p2b(now.getMinutes()) + '-' + p2b(Math.floor(Math.random() * 90) + 10);
+      var noteText = 'Баня на дровах: ' + bmHours + ' ч (' + hc.price + ' ₽' + (hc.free ? ', 5-й час бесплатно' : '') + ')' + (wishes ? '. ' + wishes : '');
+      saveBooking({
+        id: 'b' + Date.now() + Math.floor(Math.random() * 1000),
+        number: bkNum,
+        createdAt: Date.now(),
+        name: nmEl.value.trim(),
+        phone: phEl.value.trim(),
+        date: dateVal,
+        time: timeVal,
+        guests: guestsVal,
+        seat: 'Баня на дровах',
+        occasion: '',
+        note: noteText,
+        status: 'new'
+      });
+      var bmMsg = ['🔔 Заявка на баню — сайт «Юбилейный»', 'Номер заявки: № ' + bkNum, 'Имя: ' + nmEl.value.trim(), 'Телефон: ' + phEl.value.trim()];
+      if (dateRu) bmMsg.push('Дата: ' + dateRu);
+      if (timeVal) bmMsg.push('Время: ' + timeVal);
+      if (guestsVal) bmMsg.push('Гостей: ' + guestsVal);
+      bmMsg.push('Часов: ' + bmHours + ' · ' + hc.price + ' ₽' + (hc.free ? ' (5-й час бесплатно)' : ''));
+      if (wishes) bmMsg.push('Пожелания: ' + wishes);
+      notifyAdmin('Заявка на баню', bmMsg.join('\n'));
+      trackGoal('booking');
+      var waLines = ['Здравствуйте! Хочу забронировать баню на дровах в ресторане «Юбилейный».', 'Заявка: № ' + bkNum, 'Имя: ' + nmEl.value.trim(), 'Телефон: ' + phEl.value.trim()];
+      if (dateRu) waLines.push('Дата: ' + dateRu);
+      if (timeVal) waLines.push('Время: ' + timeVal);
+      if (guestsVal) waLines.push('Гостей: ' + guestsVal);
+      waLines.push('Часов: ' + bmHours + ' (' + hc.price + ' ₽' + (hc.free ? ', 5-й час бесплатно' : '') + ')');
+      if (wishes) waLines.push('Пожелания: ' + wishes);
+      var waEl = document.getElementById('bm-wa');
+      if (waEl) waEl.href = 'https://wa.me/79871594888?text=' + encodeURIComponent(waLines.join('\n'));
+      var bmDone = document.getElementById('bm-done');
+      var bmDoneText = document.getElementById('bm-done-text');
+      if (bmDoneText) bmDoneText.textContent = 'Спасибо! Заявка № ' + bkNum + ' сохранена — администратор перезвонит для подтверждения. Копию можно отправить в WhatsApp кнопкой выше.';
+      if (bmDone) {
+        bmDone.classList.add('on');
+        bmDone.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+      if (bmConsent) { bmConsent.checked = false; }
+    });
+  }
+  function bindBanyaBtn(id, prefillNote) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      openBanyaModal(prefillNote);
+    });
+  }
+  bindBanyaBtn('banya-book-btn', '');
   bindBanyaBtn('banya-combo-btn', 'Хочу баню на дровах + еду из ресторана');
   var banyaPick = document.getElementById('banya-pick-btn');
   if (banyaPick) banyaPick.addEventListener('click', function () {
