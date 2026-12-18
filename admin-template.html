@@ -607,7 +607,7 @@ body.auth-locked{overflow:hidden}
           <li>Узнайте <b>chat-id</b>: откройте в браузере <code>https://api.telegram.org/bot&lt;ТОКЕН&gt;/getUpdates</code> и найдите <code>chat.id</code> (или напишите боту @userinfobot).</li>
           <li>Вставьте токен и chat-id выше, выберите режим «Боевой» и нажмите «Отправить тестовое сообщение».</li>
         </ol>
-        <p class="hint">Важно для продакшена: при реальной отправке токен хранится в браузере (localStorage) и виден в исходниках страницы. Для публичного сайта лучше вынести отправку на сервер/облачную функцию или готовый сервис форм — иначе токен может увидеть любой посетитель. Демо-режим безопасен: ничего не отправляется за пределы браузера.</p>
+        <p class="hint">Важно для продакшена: при реальной отправке токен хранится только в текущей вкладке (sessionStorage) и исчезает после её закрытия. Для публичного сайта всё равно лучше вынести отправку на сервер/облачную функцию или готовый сервис форм — иначе токен может увидеть любой посетитель. Демо-режим безопасен: ничего не отправляется за пределы браузера.</p>
       </div>
     </div>
     <div class="bot-grid">
@@ -643,7 +643,7 @@ body.auth-locked{overflow:hidden}
           <li>Узнайте <b>user_id</b>: откройте <code>https://platform-api2.max.ru/updates</code> с заголовком <code>Authorization: &lt;ТОКЕН&gt;</code> и найдите <code>user.user_id</code> (или <code>message.sender.user_id</code>).</li>
           <li>Вставьте токен и user_id выше, выберите режим «Боевой» и нажмите «Отправить тестовое сообщение».</li>
         </ol>
-        <p class="hint">Важно: запросы идут на домен <b>platform-api2.max.ru</b>, TLS-сертификат у него особый (Минцифры). Браузер на Windows/Android обычно его принимает, но на части устройств/браузеров может показать предупреждение «сертификат не доверенный» — тогда установите сертификат Минцифры (gosuslugi.ru/crt). Токен хранится в браузере (localStorage) и виден в исходниках — как и у Telegram; для боевой защиты лучше вынести отправку на сервер.</p>
+        <p class="hint">Важно: запросы идут на домен <b>platform-api2.max.ru</b>, TLS-сертификат у него особый (Минцифры). Браузер на Windows/Android обычно его принимает, но на части устройств/браузеров может показать предупреждение «сертификат не доверенный» — тогда установите сертификат Минцифры (gosuslugi.ru/crt). Токен хранится только в текущей вкладке (sessionStorage) и исчезает после её закрытия; для боевой защиты лучше вынести отправку на сервер.</p>
       </div>
     </div>
     <div class="bot-card" style="margin-bottom:18px">
@@ -841,6 +841,23 @@ function inboxBoot() {
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function sessionSecretGet(k) {
+    var v = ssGet(k);
+    if (v == null) {
+      v = lsGet(k);
+      if (v != null) {
+        ssSet(k, v);
+        try { localStorage.removeItem(k); } catch (e) {}
+      }
+    }
+    return v;
+  }
+  function sessionSecretSet(k, v) {
+    try { localStorage.removeItem(k); } catch (e) {}
+    return ssSet(k, v);
+  }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -2269,9 +2286,9 @@ if ($('dlv-list')) {
   var MAXBOTKEY = 'yubileyny_maxbot_v1';
   var BOTLOG = 'yubileyny_bot_log_v1';
   var MAX_API = 'https://platform-api2.max.ru/messages';
-  function loadBotSettings() {
-    try {
-      var r = JSON.parse(lsGet(BOTKEY) || '{}');
+function loadBotSettings() {
+  try {
+    var r = JSON.parse(sessionSecretGet(BOTKEY) || '{}');
       return {
         token: String(r.token || ''),
         chatId: String(r.chatId || ''),
@@ -2279,9 +2296,9 @@ if ($('dlv-list')) {
       };
     } catch (e) { return { token: '', chatId: '', mode: 'demo' }; }
   }
-  function loadMaxSettings() {
-    try {
-      var r = JSON.parse(lsGet(MAXBOTKEY) || '{}');
+function loadMaxSettings() {
+  try {
+    var r = JSON.parse(sessionSecretGet(MAXBOTKEY) || '{}');
       return {
         token: String(r.token || ''),
         userId: String(r.userId || ''),
@@ -2333,8 +2350,8 @@ if ($('dlv-list')) {
         if (!window.confirm('Для боевого режима MAX нужны токен и user_id (или chat_id). Сохранить в демо-режиме?')) return;
         cfg.mode = 'demo';
       }
-      lsSet(MAXBOTKEY, JSON.stringify(cfg));
-      $('maxbot-mode').value = cfg.mode;
+  sessionSecretSet(MAXBOTKEY, JSON.stringify(cfg));
+  $('maxbot-mode').value = cfg.mode;
       if ($('maxbot-status')) $('maxbot-status').textContent = 'Настройки MAX сохранены. Режим: ' + (cfg.mode === 'max' ? 'боевой (MAX Bot API)' : 'демо (заглушка)');
       toast('Настройки MAX сохранены');
     });
@@ -2396,8 +2413,8 @@ if ($('dlv-list')) {
         if (!window.confirm('Для боевого режима нужны и токен, и chat-id. Сохранить в демо-режиме?')) return;
         cfg.mode = 'demo';
       }
-      lsSet(BOTKEY, JSON.stringify(cfg));
-      $('bot-mode').value = cfg.mode;
+  sessionSecretSet(BOTKEY, JSON.stringify(cfg));
+  $('bot-mode').value = cfg.mode;
       if ($('bot-status')) $('bot-status').textContent = 'Настройки сохранены. Режим: ' + (cfg.mode === 'telegram' ? 'боевой (Telegram Bot API)' : 'демо (заглушка)');
       toast('Настройки бота сохранены');
     });
@@ -2503,7 +2520,9 @@ function switchTab(name) {
   var AUTH_USER = '89033883670';
   var AUTH_SALT = 'yub-salt-9f3a1c7e';
   var AUTH_HASH = 'b79ac442f5b443bbc31af748ac4f41766fd88036d5bc0fa6bd68e1749ae1c5dd';
-  var AUTH_SESSION = 'yub_admin_session_v2';
+  var AUTH_SESSION = 'yub_admin_session_v3';
+  var AUTH_TOKEN = 'e9fa07784d9db0abee515cf359ca8dd79dd2dba8ee8c38e7c83eeec3036a3b13';
+  try { sessionStorage.removeItem('yub_admin_session_v2'); } catch (e) {}
   var AUTH_LOCK = (Date.now());            /* следующий разрешённый момент попытки */
   var authWaitSec = 2;
 
@@ -2554,8 +2573,8 @@ function switchTab(name) {
     return result;
   }
   function authToken(login, pass) { return sha256(AUTH_SALT + login + ':' + pass); }
-  function authed() { try { return sessionStorage.getItem(AUTH_SESSION) === '1'; } catch (e) { return false; } }
-  function setAuthed() { try { sessionStorage.setItem(AUTH_SESSION, '1'); } catch (e) {} }
+  function authed() { try { return sessionStorage.getItem(AUTH_SESSION) === AUTH_TOKEN; } catch (e) { return false; } }
+  function setAuthed() { try { sessionStorage.setItem(AUTH_SESSION, AUTH_TOKEN); } catch (e) {} }
   function clearAuthed() { try { sessionStorage.removeItem(AUTH_SESSION); } catch (e) {} }
 
   var loginScreen = document.getElementById('login-screen');
