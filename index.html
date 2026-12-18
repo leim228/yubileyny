@@ -3301,7 +3301,7 @@ footer .note-hand{color:#d9c6a8}
     Object.keys(menuCart).forEach(function (k) { t += menuCart[k] * (priceOf(k) || BASE_PRICES[k] || 0); });
     return t;
   }
-  function saveMenuCart() { try { localStorage.setItem(ORDER_KEY, JSON.stringify(menuCart)); } catch (e) {} }
+  function saveMenuCart() { try { sessionStorage.setItem(ORDER_KEY, JSON.stringify(menuCart)); } catch (e) {} }
   function syncMenuRows() {
     document.querySelectorAll('#menu-grid .menu-row').forEach(function (row) {
       var qbt = row.querySelector('.qty');
@@ -3366,8 +3366,10 @@ footer .note-hand{color:#d9c6a8}
     saveMenuCart();
   }
   function loadMenuCart() {
+    try { localStorage.removeItem(ORDER_KEY); } catch (e) {}
+    menuCart = {};
     try {
-      var raw = JSON.parse(localStorage.getItem(ORDER_KEY) || 'null');
+      var raw = JSON.parse(sessionStorage.getItem(ORDER_KEY) || 'null');
       if (raw && typeof raw === 'object') menuCart = raw;
     } catch (e) {}
     syncMenuRows();
@@ -4194,6 +4196,15 @@ footer .note-hand{color:#d9c6a8}
       else dMsg.push('Гость заказал в ресторане — приготовить и подать в зал.');
       notifyAdmin(isDelivery ? 'Заказ доставки' : 'Заказ в ресторане', dMsg.join('\n'));
       trackGoal(isDelivery ? 'delivery' : 'order_in_restaurant');
+      menuCart = {};
+      try { sessionStorage.removeItem(ORDER_KEY); localStorage.removeItem(ORDER_KEY); } catch (e) {}
+      syncMenuRows();
+      renderOrderPanel();
+      cartQty = {};
+      cartNames.length = 0;
+      dbHours = 0;
+      renderDeliveryBanya();
+      if (dOrder) dOrder.value = '';
       if (dDoneText) dDoneText.textContent = isDelivery
         ? 'Спасибо! Заявка № ' + dNum + ' сохранена — администратор свяжется с вами для подтверждения. Телефон доставки: +7 (960) 039-78-88.'
         : 'Спасибо! Заказ № ' + dNum + ' принят — администратор свяжется с вами для подтверждения. Ждём вас в ресторане: Красноармейская ул., 13.';

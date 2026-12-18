@@ -4,7 +4,7 @@
 <head>
 <script>
 (function () {
-  var BUILD_VERSION = 'v14';
+  var BUILD_VERSION = 'v15';
   try {
     if (location.search.indexOf('v=' + BUILD_VERSION) === -1) {
       if (location.search) {
@@ -382,7 +382,23 @@ body.auth-locked{overflow:hidden}
 .login-timeout{font-family:'Neucha',cursive;font-size:13.5px;color:#a67c2e;text-align:center;margin-top:8px;min-height:18px}
 </style>
 </head>
-<body>
+<body class="auth-locked">
+<div class="login-screen" id="login-screen" role="dialog" aria-modal="true" aria-label="Вход в панель администратора">
+  <form class="login-card" id="login-form" novalidate>
+    <div class="login-logo"><img src="__IMG_LOGO__" alt="Логотип ресторана «Юбилейный»" width="64" height="64"></div>
+    <div class="login-title">Юбилейный</div>
+    <div class="login-sub">панель администратора</div>
+    <label class="login-field"><span>Логин</span>
+      <input id="login-user" type="text" autocomplete="username" placeholder="Логин">
+    </label>
+    <label class="login-field"><span>Пароль</span>
+      <input id="login-pass" type="password" autocomplete="current-password" placeholder="Пароль">
+    </label>
+    <div class="login-err" id="login-err" aria-live="polite"></div>
+    <button type="submit" class="btn login-btn" id="login-btn">Войти</button>
+    <div class="login-timeout" id="login-timeout" aria-live="polite"></div>
+  </form>
+</div>
 <header class="top">
   <div class="wrap top-bar">
     <div class="brand">
@@ -2484,10 +2500,10 @@ function switchTab(name) {
      Панель статическая (GitHub Pages), поэтому вход проверяется в браузере.
      Это защищает от случайного доступа, но полный контроль требует сервера.
   */
-  var AUTH_USER = 'admin';
+  var AUTH_USER = '89033883670';
   var AUTH_SALT = 'yub-salt-9f3a1c7e';
-  var AUTH_HASH = '3d80a7f849e0a178731b2b94fff4b923b900ef50e107bb488a1a3263e3679170';
-  var AUTH_SESSION = 'yub_admin_session_v1';
+  var AUTH_HASH = 'b79ac442f5b443bbc31af748ac4f41766fd88036d5bc0fa6bd68e1749ae1c5dd';
+  var AUTH_SESSION = 'yub_admin_session_v2';
   var AUTH_LOCK = (Date.now());            /* следующий разрешённый момент попытки */
   var authWaitSec = 2;
 
@@ -2542,6 +2558,55 @@ function switchTab(name) {
   function setAuthed() { try { sessionStorage.setItem(AUTH_SESSION, '1'); } catch (e) {} }
   function clearAuthed() { try { sessionStorage.removeItem(AUTH_SESSION); } catch (e) {} }
 
+  var loginScreen = document.getElementById('login-screen');
+  var loginForm = document.getElementById('login-form');
+  var loginUser = document.getElementById('login-user');
+  var loginPass = document.getElementById('login-pass');
+  var loginErr = document.getElementById('login-err');
+  var loginTimeout = document.getElementById('login-timeout');
+  var loginWaitTimer = null;
+  function showLogin() {
+    try { document.body.classList.add('auth-locked'); } catch (e) {}
+    if (loginScreen) loginScreen.style.display = 'flex';
+    if (loginErr) loginErr.textContent = '';
+    if (loginPass) loginPass.value = '';
+    if (loginUser) { try { loginUser.focus(); } catch (e) {} }
+  }
+  function hideLogin() {
+    try { document.body.classList.remove('auth-locked'); } catch (e) {}
+    if (loginScreen) loginScreen.style.display = 'none';
+  }
+  function refreshLoginTimeout() {
+    if (!loginTimeout) return;
+    var left = Math.ceil((AUTH_LOCK - Date.now()) / 1000);
+    loginTimeout.textContent = left > 0 ? ('Повторите попытку через ' + left + ' с.') : '';
+  }
+  function doLogin() {
+    if (Date.now() < AUTH_LOCK) { refreshLoginTimeout(); return; }
+    var login = loginUser ? String(loginUser.value || '').trim() : '';
+    var pass = loginPass ? String(loginPass.value || '') : '';
+    if (login && pass && login === AUTH_USER && authToken(login, pass) === AUTH_HASH) {
+      setAuthed();
+      clearInterval(loginWaitTimer);
+      if (loginPass) loginPass.value = '';
+      if (loginErr) loginErr.textContent = '';
+      if (loginTimeout) loginTimeout.textContent = '';
+      hideLogin();
+      enterPanel();
+      return;
+    }
+    AUTH_LOCK = Date.now() + authWaitSec * 1000;
+    if (loginErr) loginErr.textContent = 'Неверный логин или пароль';
+    if (loginPass) { loginPass.value = ''; try { loginPass.focus(); } catch (e) {} }
+    refreshLoginTimeout();
+    clearInterval(loginWaitTimer);
+    loginWaitTimer = setInterval(function () {
+      if (Date.now() >= AUTH_LOCK) { clearInterval(loginWaitTimer); if (loginTimeout) loginTimeout.textContent = ''; }
+      else refreshLoginTimeout();
+    }, 300);
+  }
+  if (loginForm) loginForm.addEventListener('submit', function (e) { e.preventDefault(); doLogin(); });
+
 function bootPanel() {
     /* ---------- старт ---------- */
     renderOrders();
@@ -2580,10 +2645,16 @@ function enterPanel() {
     } catch (e) {}
   }
 
-enterPanel();
+  if (authed()) {
+    hideLogin();
+    enterPanel();
+  } else {
+    showLogin();
+  }
   /* кнопка «Выйти» в шапке */
   var logoutBtn = $('logout-btn');
   if (logoutBtn) logoutBtn.addEventListener('click', function () {
+    clearAuthed();
     try { location.reload(); } catch (e) {}
   });
 })();
