@@ -2199,24 +2199,28 @@ footer .note-hand{color:#d9c6a8}
             <p class="cart-title">🪑 Визит в ресторан и пожелания</p>
             <div class="fields">
               <div class="field">
-                <label for="d-date">Дата</label>
-                <input id="d-date" name="ddate" type="date">
+                <label for="d-date">Дата <span class="req" aria-hidden="true">*</span></label>
+                <input id="d-date" name="ddate" type="date" required>
+                <span class="err" id="d-err-date" aria-live="polite"></span>
               </div>
               <div class="field">
-                <label for="d-time">Время</label>
-                <select id="d-time" name="dtime">
+                <label for="d-time">Время <span class="req" aria-hidden="true">*</span></label>
+                <select id="d-time" name="dtime" required>
+                  <option value="">Выберите время</option>
                   <option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option>
                   <option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option>
                   <option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option>
-                  <option>17:00</option><option>17:30</option><option selected>18:00</option><option>18:30</option>
+                  <option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option>
                   <option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option>
                   <option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option>
                   <option>23:00</option><option>23:30</option>
                 </select>
+                <span class="err" id="d-err-time" aria-live="polite"></span>
               </div>
               <div class="field">
-                <label for="d-guests">Гостей</label>
-                <input id="d-guests" name="dguests" type="number" min="1" max="200" placeholder="2">
+                <label for="d-guests">Гостей <span class="req" aria-hidden="true">*</span></label>
+                <input id="d-guests" name="dguests" type="number" min="1" max="200" placeholder="2" required>
+                <span class="err" id="d-err-guests" aria-live="polite"></span>
               </div>
               <div class="field">
                 <label for="d-seat">Где сесть</label>
@@ -3006,6 +3010,7 @@ footer .note-hand{color:#d9c6a8}
     'Мидии по рецепту от шефа': 780
   };
   var livePrices = {};
+  var extraPrices = {};
   Object.keys(BASE_PRICES).forEach(function (k) { livePrices[k] = BASE_PRICES[k]; });
   function loadLivePrices() {
     Object.keys(BASE_PRICES).forEach(function (k) { livePrices[k] = BASE_PRICES[k]; });
@@ -3019,7 +3024,7 @@ footer .note-hand{color:#d9c6a8}
       }
     } catch (e) {}
   }
-  function priceOf(name) { return livePrices[name] || BASE_PRICES[name]; }
+  function priceOf(name) { return livePrices[name] || BASE_PRICES[name] || extraPrices[name]; }
   function applyLivePrices() {
     loadLivePrices();
     document.querySelectorAll('#menu .menu-row').forEach(function (row) {
@@ -3129,7 +3134,7 @@ footer .note-hand{color:#d9c6a8}
       var btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'hit-order';
       btn.textContent = /предзаказ/i.test(h.badge) ? 'Предзаказ →' : 'Заказать →';
-      btn.addEventListener('click', function () { goBookingNote('Предзаказ / бронь блюда: ' + (h.name || '')); });
+      btn.addEventListener('click', function () { addDishToOrder(h.name || '', h.price || 0); });
       foot.appendChild(btn);
       body.appendChild(foot);
       card.appendChild(body);
@@ -3141,14 +3146,15 @@ footer .note-hand{color:#d9c6a8}
       if (!row.querySelector('.pre') || row.getAttribute('data-preorder-bound')) return;
       row.setAttribute('data-preorder-bound', '1');
       row.style.cursor = 'pointer';
-      row.title = 'Нажмите, чтобы оформить предзаказ';
-      row.addEventListener('click', function () {
+      row.title = 'Нажмите, чтобы добавить блюдо в заказ';
+      row.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('.row-buy')) return;
         var nameEl = row.querySelector('.name');
         if (!nameEl) return;
         var clone = nameEl.cloneNode(true);
         clone.querySelectorAll('.hit,.sub,.pre,.only-us').forEach(function (x) { x.remove(); });
         var dish = clone.textContent.replace(/\s+/g, ' ').trim();
-        if (dish) goBookingNote('Предзаказ блюда: ' + dish);
+        if (dish) addDishToOrder(dish, 0);
       });
     });
   }
@@ -3374,6 +3380,19 @@ footer .note-hand{color:#d9c6a8}
     } catch (e) {}
     syncMenuRows();
     renderOrderPanel();
+  }
+  function addDishToOrder(nm, price) {
+    if (!nm) return;
+    if (price && !priceOf(nm)) extraPrices[nm] = Number(price) || 0;
+    menuCart[nm] = Math.min(20, (menuCart[nm] || 0) + 1);
+    syncMenuRows();
+    renderOrderPanel();
+    saveMenuCart();
+    if (typeof seedDeliveryCart === 'function') seedDeliveryCart();
+    if (typeof showMenuTab === 'function') {
+      showMenuTab('checkout', true);
+      try { history.replaceState(null, '', '#checkout'); } catch (e) {}
+    }
   }
   function seedDeliveryCart() {
     if (typeof cartQty === 'undefined' || typeof cartNames === 'undefined') return;
@@ -3682,6 +3701,104 @@ footer .note-hand{color:#d9c6a8}
     });
   }
 
+  /* дата и время: прошедшие выбрать нельзя */
+  var timeRefreshers = [];
+  function dtPad2(n) { return (n < 10 ? '0' : '') + n; }
+  function todayStr() {
+    var n = new Date();
+    return n.getFullYear() + '-' + dtPad2(n.getMonth() + 1) + '-' + dtPad2(n.getDate());
+  }
+  function nowMin() { var n = new Date(); return n.getHours() * 60 + n.getMinutes(); }
+  function timeToMin(v) {
+    var m = /^(\d{1,2}):(\d{2})/.exec(String(v || ''));
+    return m ? (Number(m[1]) * 60 + Number(m[2])) : -1;
+  }
+  function syncDateMin(dateEl) {
+    if (!dateEl) return;
+    var t = todayStr();
+    dateEl.min = t;
+    if (dateEl.value && dateEl.value < t) dateEl.value = '';
+  }
+  function syncTimeOptions(dateEl, timeEl) {
+    if (!timeEl) return;
+    var isToday = !!(dateEl && dateEl.value && dateEl.value === todayStr());
+    var nm = nowMin();
+    var firstOk = null;
+    Array.prototype.forEach.call(timeEl.options, function (opt) {
+      if (!opt.value) return;
+      var past = isToday && timeToMin(opt.value) < nm;
+      opt.disabled = past;
+      if (!past && !firstOk) firstOk = opt;
+    });
+    var cur = timeEl.options[timeEl.selectedIndex];
+    if (isToday && cur && cur.value && cur.disabled) {
+      if (firstOk) timeEl.value = firstOk.value;
+      else timeEl.value = '';
+    }
+  }
+  function bindDateTime(dateEl, timeEl, errDateEl, errTimeEl) {
+    if (!dateEl && !timeEl) return;
+    function refresh() {
+      syncDateMin(dateEl);
+      syncTimeOptions(dateEl, timeEl);
+    }
+    if (dateEl) {
+      ['change', 'input', 'focus', 'click'].forEach(function (ev) {
+        dateEl.addEventListener(ev, function () {
+          syncDateMin(dateEl);
+          syncTimeOptions(dateEl, timeEl);
+          if (errDateEl && dateEl.value && dateEl.value >= todayStr()) setErr(dateEl, errDateEl, '');
+        });
+      });
+    }
+    if (timeEl) {
+      ['focus', 'mousedown', 'touchstart'].forEach(function (ev) {
+        timeEl.addEventListener(ev, function () { syncTimeOptions(dateEl, timeEl); }, { passive: true });
+      });
+      timeEl.addEventListener('change', function () {
+        if (errTimeEl) setErr(timeEl, errTimeEl, '');
+      });
+    }
+    refresh();
+    timeRefreshers.push(refresh);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    timeRefreshers.forEach(function (fn) { try { fn(); } catch (e) {} });
+  });
+  function validateDateTime(dateEl, timeEl, errDateEl, errTimeEl, opts) {
+    opts = opts || {};
+    var ok = true;
+    var t = todayStr();
+    var dv = dateEl && dateEl.value ? dateEl.value : '';
+    if (!dv) {
+      ok = setErr(dateEl, errDateEl, opts.requireDate ? (opts.dateMsg || 'Выберите дату') : '') && ok;
+    } else if (dv < t) {
+      ok = setErr(dateEl, errDateEl, 'Эта дата уже прошла — выберите другую') && ok;
+    } else {
+      setErr(dateEl, errDateEl, '');
+    }
+    var tv = timeEl && timeEl.value ? timeEl.value : '';
+    var noToday = false;
+    if (dv === t && timeEl) {
+      noToday = !Array.prototype.some.call(timeEl.options, function (o) { return o.value && !o.disabled; });
+    }
+    if (!tv) {
+      var msg = noToday ? 'На сегодня уже нет доступного времени — выберите другую дату' : (opts.timeMsg || 'Выберите время');
+      if (opts.requireTime !== false) ok = setErr(timeEl, errTimeEl, msg) && ok;
+      else setErr(timeEl, errTimeEl, '');
+    } else if (dv === t && timeToMin(tv) < nowMin()) {
+      ok = setErr(timeEl, errTimeEl, 'Это время уже прошло — выберите более позднее') && ok;
+    } else if (timeEl && timeEl.options[timeEl.selectedIndex] && timeEl.options[timeEl.selectedIndex].disabled) {
+      ok = setErr(timeEl, errTimeEl, 'Это время уже прошло — выберите более позднее') && ok;
+    } else {
+      setErr(timeEl, errTimeEl, '');
+    }
+    return ok;
+  }
+  setInterval(function () {
+    timeRefreshers.forEach(function (fn) { try { fn(); } catch (e) {} });
+  }, 30000);
   function setErr(input, box, msg) {
     if (msg) {
       input.classList.add('bad');
@@ -3705,8 +3822,7 @@ footer .note-hand{color:#d9c6a8}
     if (bookConsentInit.closest('.consent')) bookConsentInit.closest('.consent').classList.remove('bad');
   });
   if (dateEl) {
-    var td = new Date();
-    dateEl.min = td.getFullYear() + '-' + (td.getMonth() < 9 ? '0' : '') + (td.getMonth() + 1) + '-' + (td.getDate() < 10 ? '0' : '') + td.getDate();
+    bindDateTime(dateEl, timeEl, errDate, errTime);
   }
 
   if (form) {
@@ -3752,12 +3868,7 @@ footer .note-hand{color:#d9c6a8}
       else if (digits.length < 10) ok = setErr(phone, errPhone, 'Похоже, в номере не хватает цифр') && ok;
       else setErr(phone, errPhone, '');
 
-      var datePre = dateEl && dateEl.value ? dateEl.value : '';
-      if (!datePre) ok = setErr(dateEl, errDate, 'Выберите дату') && ok;
-      else setErr(dateEl, errDate, '');
-      var timePre = timeEl && timeEl.value ? timeEl.value : '';
-      if (!timePre) ok = setErr(timeEl, errTime, 'Выберите время') && ok;
-      else setErr(timeEl, errTime, '');
+      if (!validateDateTime(dateEl, timeEl, errDate, errTime, { requireDate: true, requireTime: true })) ok = false;
       var guestsPre = guestsEl && guestsEl.value ? guestsEl.value.trim() : '';
       if (!guestsPre) ok = setErr(guestsEl, errGuests, 'Укажите число гостей') && ok;
       else if (isNaN(Number(guestsPre)) || Number(guestsPre) < 1) ok = setErr(guestsEl, errGuests, 'Хотя бы один гость') && ok;
@@ -3925,8 +4036,19 @@ footer .note-hand{color:#d9c6a8}
       if (dSubmitBtn) dSubmitBtn.textContent = orderType === 'delivery' ? 'Заказать доставку' : 'Заказать в ресторане';
       if (orderType !== 'delivery' && dAddr && dErrAddr) setErr(dAddr, dErrAddr, '');
     }
+    var dDateEl = document.getElementById('d-date');
+    var dTimeEl = document.getElementById('d-time');
+    var dErrDate = document.getElementById('d-err-date');
+    var dErrTime = document.getElementById('d-err-time');
+    var dGuestsEl = document.getElementById('d-guests');
+    var dErrGuests = document.getElementById('d-err-guests');
+    bindDateTime(dDateEl, dTimeEl, dErrDate, dErrTime);
+    if (dGuestsEl) dGuestsEl.addEventListener('input', function () { setErr(dGuestsEl, dErrGuests, ''); });
     otypeBtns.forEach(function (b) {
-      b.addEventListener('click', function () { setOrderType(b.getAttribute('data-otype')); });
+      b.addEventListener('click', function () {
+        setOrderType(b.getAttribute('data-otype'));
+        syncTimeOptions(dDateEl, dTimeEl);
+      });
     });
     setOrderType(orderType);
     /* оплата на сайте — только СБП */
@@ -4077,8 +4199,13 @@ footer .note-hand{color:#d9c6a8}
       if (orderType === 'delivery') {
         if (!dAddr || !dAddr.value.trim()) ok = setErr(dAddr, dErrAddr, 'Укажите адрес доставки') && ok;
         else setErr(dAddr, dErrAddr, '');
-      } else if (dAddr) {
-        setErr(dAddr, dErrAddr, '');
+      } else {
+        if (dAddr) setErr(dAddr, dErrAddr, '');
+        if (!validateDateTime(dDateEl, dTimeEl, dErrDate, dErrTime, { requireDate: true, requireTime: true })) ok = false;
+        var dgv = dGuestsEl && dGuestsEl.value ? dGuestsEl.value.trim() : '';
+        if (!dgv) ok = setErr(dGuestsEl, dErrGuests, 'Укажите число гостей') && ok;
+        else if (isNaN(Number(dgv)) || Number(dgv) < 1) ok = setErr(dGuestsEl, dErrGuests, 'Хотя бы один гость') && ok;
+        else setErr(dGuestsEl, dErrGuests, '');
       }
       var dConsent = document.getElementById('d-consent');
       var dErrConsent = document.getElementById('d-err-consent');
@@ -4348,6 +4475,10 @@ footer .note-hand{color:#d9c6a8}
       if (prefillNote) noteF.value = prefillNote;
       else if (noteF.value === 'Хочу баню на дровах + еду из ресторана') noteF.value = '';
     }
+    var bmDRefresh = document.getElementById('bm-date');
+    var bmTRefresh = document.getElementById('bm-time');
+    if (bmDRefresh) syncDateMin(bmDRefresh);
+    syncTimeOptions(bmDRefresh, bmTRefresh);
     if (banyaModalTimer) clearTimeout(banyaModalTimer);
     banyaModalTimer = setTimeout(function () {
       banyaModal.hidden = false;
@@ -4380,9 +4511,9 @@ footer .note-hand{color:#d9c6a8}
       renderBmHours();
     });
     var bmDate = document.getElementById('bm-date');
+    var bmTimeSel = document.getElementById('bm-time');
     if (bmDate) {
-      var tbm = new Date();
-      bmDate.min = tbm.getFullYear() + '-' + (tbm.getMonth() < 9 ? '0' : '') + (tbm.getMonth() + 1) + '-' + (tbm.getDate() < 10 ? '0' : '') + tbm.getDate();
+      bindDateTime(bmDate, bmTimeSel, document.getElementById('bm-err-date'), document.getElementById('bm-err-time'));
     }
   }
   if (bmForm) {
@@ -4417,10 +4548,7 @@ footer .note-hand{color:#d9c6a8}
       else setErr(phEl, pErr, '');
       var bmDateV = document.getElementById('bm-date');
       var bmTimeV = document.getElementById('bm-time');
-      if (!bmDateV || !bmDateV.value) ok = setErr(bmDateV, document.getElementById('bm-err-date'), 'Выберите дату') && ok;
-      else setErr(bmDateV, document.getElementById('bm-err-date'), '');
-      if (!bmTimeV || !bmTimeV.value) ok = setErr(bmTimeV, document.getElementById('bm-err-time'), 'Выберите время') && ok;
-      else setErr(bmTimeV, document.getElementById('bm-err-time'), '');
+      if (!validateDateTime(bmDateV, bmTimeV, document.getElementById('bm-err-date'), document.getElementById('bm-err-time'), { requireDate: true, requireTime: true })) ok = false;
       var bmConsent = document.getElementById('bm-consent');
       var bmErrConsent = document.getElementById('bm-err-consent');
       if (bmConsent && !bmConsent.checked) {
