@@ -4,7 +4,7 @@
 <head>
 <script>
 (function () {
-  var BUILD_VERSION = 'v13';
+  var BUILD_VERSION = 'v14';
   try {
     if (location.search.indexOf('v=' + BUILD_VERSION) === -1) {
       if (location.search) {
@@ -534,7 +534,12 @@ body.auth-locked{overflow:hidden}
     <div class="bot-grid">
       <div class="bot-card">
         <h3>Push-уведомления в браузере (без регистрации)</h3>
-        <p class="hint">Быстрый канал без ВК-сообщества, Telegram и сервера: при каждой новой заявке с сайта (бронь стола, баня, заказ в ресторане, доставка) приходит push на устройство, где открыта эта ссылка. Работает через бесплатный сервис ntfy — регистрация не нужна.</p>
+        <p class="hint">Самый простой способ: нажмите кнопку ниже — браузер спросит разрешение, и уведомления о новых заявках будут приходить прямо на этом устройстве, пока открыта админка. Ни ВК, ни Telegram, ни регистрация не нужны.</p>
+        <div class="board-actions" style="margin-top:12px">
+          <button type="button" class="btn" id="push-enable">🔔 Подключить уведомления</button>
+        </div>
+        <p class="hint" id="push-local-status"></p>
+        <p class="hint" style="margin-top:14px"><b>Если админка закрыта или нужны уведомления на телефоне:</b> откройте ссылку ниже на устройстве и включите уведомления ntfy.</p>
         <label class="bot-field">Ссылка для подключения на устройстве
           <input id="push-link" type="text" readonly autocomplete="off">
         </label>
@@ -709,7 +714,7 @@ body.auth-locked{overflow:hidden}
   }
   function inboxPush(rec) { inboxAppend(rec).catch(function () {}); }
   var inboxSeen = { bookings: {}, deliveries: {}, orders: {} };
-function inboxMerge(p) {
+function inboxMerge(p, allowNotify) {
     if (!p) return;
     var list = [];
     if (Array.isArray(p)) list = p;
@@ -717,6 +722,7 @@ function inboxMerge(p) {
     else if (p.kind && p.data) list = [p];
     else return;
     var changed = false;
+    var newNotes = [];
     list.forEach(function (entry) {
       if (!entry || !entry.kind || !entry.data) return;
       var d = entry.data;
@@ -733,6 +739,9 @@ function inboxMerge(p) {
             seat: String(d.seat || ''), occasion: String(d.occasion || ''), note: String(d.note || ''),
             status: (d.status === 'confirmed' || d.status === 'cancelled') ? d.status : 'new'
           });
+          var bkIsBanya = /бан/i.test(String(d.note || ''));
+          var bkBody = [d.name, d.phone, d.date ? (String(d.date).split('-').reverse().join('.') + (d.time ? ', ' + d.time : '')) : '', d.guests ? ('гостей: ' + d.guests) : '', d.note || ''].filter(Boolean).join(' · ');
+          newNotes.push({ title: bkIsBanya ? '🔥 Новая заявка на баню' : '📅 Новая бронь стола', body: bkBody, tab: bkIsBanya ? 'banya' : 'bookings' });
           changed = true;
         }
 } else if (entry.kind === 'delivery' && d.id) {
@@ -752,6 +761,8 @@ function inboxMerge(p) {
             courierAt: Number(d.courierAt) || 0,
             handedAt: Number(d.handedAt) || 0
           });
+          var dlvBody = [d.name, d.phone, d.address, d.order || d.cart, d.total ? (Number(d.total) + ' ₽') : ''].filter(Boolean).join(' · ');
+          newNotes.push({ title: Number(d.banyaHours) > 0 ? '🛁 Заказ доставки с баней' : '🛵 Новый заказ доставки', body: dlvBody, tab: 'delivery' });
           changed = true;
         }
 } else if (entry.kind === 'order' && d.id) {
@@ -779,10 +790,18 @@ function inboxMerge(p) {
             total: Number(d.total) || 0
           });
           if (Number(d.no) > orderSeq) orderSeq = Number(d.no);
+          if (!d.deliveryId) {
+            var ordItems = Array.isArray(d.items) ? d.items.map(function (it) { return (it.name || '') + (it.qty ? ' × ' + it.qty : ''); }).join(', ') : '';
+            var ordBody = [d.zone, ordItems, d.comment, d.total ? (Number(d.total) + ' ₽') : ''].filter(Boolean).join(' · ');
+            newNotes.push({ title: '🍽 Новый заказ в ресторане', body: ordBody, tab: 'orders' });
+          }
           changed = true;
         }
       }
     });
+    if (allowNotify && newNotes.length) {
+      newNotes.forEach(function (n) { showLocalNotice(n.title, n.body, n.tab); });
+    }
     if (changed) { saveBookings(); try { lsSet(DKEY, JSON.stringify(deliveries)); } catch (e) {} saveOrders(); renderBookings(); renderDelivery(); renderOrders(); }
   }
 function inboxBoot() {
@@ -796,11 +815,11 @@ function inboxBoot() {
     inboxPull().then(function (p) {
       if (!p) return;
       inboxSeen = seenLocal();
-      inboxMerge(p);
+      inboxMerge(p, false);
     });
     setInterval(function () {
       inboxSeen = seenLocal();
-      inboxPull().then(inboxMerge);
+      inboxPull().then(function (p) { inboxMerge(p, true); });
     }, 15000);
   }
 
@@ -2106,7 +2125,92 @@ if ($('dlv-list')) {
   var PUSH_SERVER = 'https://ntfy.envs.net';
   var PUSH_TOPIC = 'yubileyny-zakazy-6e102db3861c';
   var PUSH_URL = PUSH_SERVER + '/' + PUSH_TOPIC;
+  var LOCAL_PUSH_KEY = 'yubileyny_local_push_v1';
+  function localPushOn() {
+    try { return lsGet(LOCAL_PUSH_KEY) === '1' && ('Notification' in window) && Notification.permission === 'granted'; } catch (e) { return false; }
+  }
+  function fallbackNotify(title, opts) {
+    try {
+      var n = new Notification(title, opts);
+      n.onclick = function () { try { window.focus(); } catch (e) {} };
+    } catch (e) {}
+  }
+  function showLocalNotice(title, body, tab) {
+    if (!localPushOn()) return;
+    var opts = { body: String(body || ''), tag: 'yub-' + Date.now(), data: { url: 'admin.html#' + (tab || 'orders') } };
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          if (reg && reg.showNotification) reg.showNotification(title, opts);
+          else fallbackNotify(title, opts);
+        }).catch(function () { fallbackNotify(title, opts); });
+      } else {
+        fallbackNotify(title, opts);
+      }
+    } catch (e) { fallbackNotify(title, opts); }
+  }
+  function registerPushSW() {
+    if (!('serviceWorker' in navigator)) return Promise.resolve(null);
+    try {
+      return navigator.serviceWorker.register('sw.js').catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function renderLocalPushState() {
+    var btn = $('push-enable');
+    var st = $('push-local-status');
+    if (!btn) return;
+    var supported = ('Notification' in window) && ('serviceWorker' in navigator);
+    if (!supported) {
+      btn.disabled = true;
+      btn.textContent = 'Уведомления не поддерживаются этим браузером';
+      if (st) st.textContent = 'На этом устройстве/браузере уведомления из админки недоступны — используйте ссылку ntfy ниже (на iPhone добавьте её на экран «Домой» или установите приложение ntfy).';
+      return;
+    }
+    if (Notification.permission === 'granted' && lsGet(LOCAL_PUSH_KEY) === '1') {
+      btn.textContent = '✓ Уведомления подключены';
+      if (st) st.textContent = 'Уведомления включены на этом устройстве. Пока админка открыта в браузере, новые заявки будут показываться в уведомлениях.';
+    } else if (Notification.permission === 'denied') {
+      btn.textContent = 'Уведомления запрещены в браузере';
+      if (st) st.textContent = 'Разрешите уведомления для сайта в настройках браузера (значок в адресной строке → Уведомления → Разрешить) и нажмите кнопку ещё раз.';
+    } else {
+      btn.textContent = '🔔 Подключить уведомления';
+      if (st) st.textContent = 'Нажмите — браузер спросит разрешение на уведомления.';
+    }
+  }
+  function enableLocalPush() {
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) { renderLocalPushState(); return; }
+    var finish = function () {
+      lsSet(LOCAL_PUSH_KEY, '1');
+      return registerPushSW().then(function () {
+        renderLocalPushState();
+        showLocalNotice('Уведомления подключены', 'Теперь новые заявки с сайта будут приходить сюда.', 'orders');
+        toast('Уведомления подключены');
+      });
+    };
+    if (Notification.permission === 'granted') {
+      finish();
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      renderLocalPushState();
+      return;
+    }
+    var handled = false;
+    var onPerm = function (perm) {
+      if (handled) return;
+      handled = true;
+      if (perm === 'granted') finish();
+      else renderLocalPushState();
+    };
+    try {
+      var ret = Notification.requestPermission(onPerm);
+      if (ret && ret.then) ret.then(onPerm);
+    } catch (e) { renderLocalPushState(); }
+  }
   function initPushPanel() {
+    var enableEl = $('push-enable');
+    if (enableEl) enableEl.addEventListener('click', enableLocalPush);
+    renderLocalPushState();
     var linkEl = $('push-link');
     if (linkEl) linkEl.value = PUSH_URL;
     var openEl = $('push-open');
@@ -2462,6 +2566,18 @@ function bootPanel() {
 function enterPanel() {
     bootPanel();
     inboxBoot();
+  }
+
+  if ('serviceWorker' in navigator) {
+    try {
+      navigator.serviceWorker.addEventListener('message', function (e) {
+        var d = e.data || {};
+        if (d && d.yub === 'open') {
+          if (d.tab) switchTab(d.tab);
+          try { location.hash = '#' + (d.tab || 'orders'); } catch (err) {}
+        }
+      });
+    } catch (e) {}
   }
 
 enterPanel();
