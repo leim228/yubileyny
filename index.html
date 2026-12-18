@@ -3396,9 +3396,11 @@ footer .note-hand{color:#d9c6a8}
   }
   function seedDeliveryCart() {
     if (typeof cartQty === 'undefined' || typeof cartNames === 'undefined') return;
+    cartQty = {};
+    cartNames.length = 0;
     Object.keys(menuCart).forEach(function (nm) {
       if (menuCart[nm] > 0) {
-        if (cartNames.indexOf(nm) === -1) cartNames.push(nm);
+        cartNames.push(nm);
         cartQty[nm] = menuCart[nm];
       }
     });
@@ -3789,7 +3791,7 @@ footer .note-hand{color:#d9c6a8}
       else setErr(timeEl, errTimeEl, '');
     } else if (dv === t && timeToMin(tv) < nowMin()) {
       ok = setErr(timeEl, errTimeEl, 'Это время уже прошло — выберите более позднее') && ok;
-    } else if (timeEl && timeEl.options[timeEl.selectedIndex] && timeEl.options[timeEl.selectedIndex].disabled) {
+    } else if (dv === t && timeEl && timeEl.options[timeEl.selectedIndex] && timeEl.options[timeEl.selectedIndex].disabled) {
       ok = setErr(timeEl, errTimeEl, 'Это время уже прошло — выберите более позднее') && ok;
     } else {
       setErr(timeEl, errTimeEl, '');
@@ -4172,6 +4174,11 @@ footer .note-hand{color:#d9c6a8}
         if (q < 0) q = 0;
         if (q > 20) q = 20;
         cartQty[nm] = q;
+        if (q > 0) menuCart[nm] = q;
+        else delete menuCart[nm];
+        syncMenuRows();
+        renderOrderPanel();
+        saveMenuCart();
         renderCart();
       });
     }
