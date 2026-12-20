@@ -493,6 +493,7 @@ body.auth-locked{overflow:hidden}
       <p class="hint">Заказы доставки с сайта (приходят из общего журнала). Блюда из заказа автоматически появляются на «Табло заказов», здесь заявка подтверждается/отменяется.</p>
       <div class="board-actions">
         <button type="button" class="btn btn-ghost" id="btn-export-delivery">Скачать доставку CSV</button>
+        <button type="button" class="btn btn-ghost" id="btn-reset-delivery">Удалить все доставки</button>
       </div>
     </div>
     <div class="book-list" id="dlv-list"></div>
@@ -1400,13 +1401,21 @@ o.status = 'cancelled';
     }
   });
 
-  $('btn-reset-orders').addEventListener('click', function () {
+$('btn-reset-orders').addEventListener('click', function () {
     if (!window.confirm('Удалить все заказы? Это действие нельзя отменить.')) return;
     orders = [];
     orderSeq = 1;
     saveOrders();
     renderOrders();
     toast('Заказы удалены');
+  });
+
+  $('btn-reset-delivery').addEventListener('click', function () {
+    if (!window.confirm('Удалить все доставки? Это действие нельзя отменить.')) return;
+    deliveries = [];
+    saveDeliveries();
+    renderDelivery();
+    toast('Доставки удалены');
   });
 
   /* ---------- модалка нового заказа ---------- */
