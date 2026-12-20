@@ -1435,7 +1435,7 @@ o.status = 'cancelled';
   $('btn-reset-delivery').addEventListener('click', function () {
     if (!window.confirm('Удалить все доставки? Это действие нельзя отменить.')) return;
     deliveries = [];
-    saveDeliveries();
+    lsSet(DKEY, JSON.stringify(deliveries));
     renderDelivery();
     try { inboxRemoveKinds(['delivery']); } catch (e) {}
     toast('Доставки удалены');
