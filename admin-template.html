@@ -730,6 +730,26 @@ body.auth-locked{overflow:hidden}
     }).catch(function () {});
   }
   function inboxPush(rec) { inboxAppend(rec).catch(function () {}); }
+  function inboxRemoveKinds(kinds) {
+    return inboxPull().then(function (cur) {
+      var list = [];
+      if (Array.isArray(cur)) list = cur;
+      else if (cur && Array.isArray(cur.inbox)) list = cur.inbox;
+      else if (cur && cur.kind && cur.data) list = [cur];
+      var kept = list.filter(function (e) { return !(e && e.kind && kinds.indexOf(e.kind) !== -1); });
+      return fetch('https://textdb.dev/api/data/' + INBOX_ID, { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(kept) }).catch(function () {});
+    }).catch(function () {});
+  }
+  function inboxRemoveId(kind, id) {
+    return inboxPull().then(function (cur) {
+      var list = [];
+      if (Array.isArray(cur)) list = cur;
+      else if (cur && Array.isArray(cur.inbox)) list = cur.inbox;
+      else if (cur && cur.kind && cur.data) list = [cur];
+      var kept = list.filter(function (e) { return !(e && e.kind === kind && e.data && String(e.data.id) === String(id)); });
+      return fetch('https://textdb.dev/api/data/' + INBOX_ID, { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(kept) }).catch(function () {});
+    }).catch(function () {});
+  }
   var inboxSeen = { bookings: {}, deliveries: {}, orders: {} };
 function inboxMerge(p, allowNotify) {
     if (!p) return;
@@ -1310,6 +1330,7 @@ var zone = esc(o.zone + (o.place ? ' · ' + o.place : ''));
       bookings = bookings.filter(function (x) { return x.id !== id; });
       saveBookings();
       renderBookings();
+      try { inboxRemoveId('booking', id); } catch (e) {}
       toast('Заявка удалена');
       return;
     }
@@ -1401,12 +1422,13 @@ o.status = 'cancelled';
     }
   });
 
-$('btn-reset-orders').addEventListener('click', function () {
+  $('btn-reset-orders').addEventListener('click', function () {
     if (!window.confirm('Удалить все заказы? Это действие нельзя отменить.')) return;
     orders = [];
     orderSeq = 1;
     saveOrders();
     renderOrders();
+    try { inboxRemoveKinds(['order']); } catch (e) {}
     toast('Заказы удалены');
   });
 
@@ -1415,6 +1437,7 @@ $('btn-reset-orders').addEventListener('click', function () {
     deliveries = [];
     saveDeliveries();
     renderDelivery();
+    try { inboxRemoveKinds(['delivery']); } catch (e) {}
     toast('Доставки удалены');
   });
 
@@ -1703,6 +1726,7 @@ if ($('dlv-list')) {
         deliveries = deliveries.filter(function (x) { return x.id !== did; });
         lsSet(DKEY, JSON.stringify(deliveries));
         renderDelivery();
+        try { inboxRemoveId('delivery', did); } catch (err) {}
         toast('Заявка на доставку удалена');
         return;
       }
