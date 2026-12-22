@@ -710,6 +710,16 @@ body.auth-locked{overflow:hidden}
 (function () {
   'use strict';
 
+  /* Одноразовая очистка локальных тестовых заказов/доставок/броней (22.12.2026) */
+  try {
+    if (!localStorage.getItem('yubileyny_test_cleanup_20261222')) {
+      ['yubileyny_orders_v1', 'yubileyny_delivery_v1', 'yubileyny_bookings_v1', 'yubileyny_removed_v1'].forEach(function (k) {
+        localStorage.removeItem(k);
+      });
+      localStorage.setItem('yubileyny_test_cleanup_20261222', '1');
+    }
+  } catch (e) {}
+
   /* ---------- общее хранилище заявок (textdb, кросс-устройство) ---------- */
   var INBOX_ID = 'adf6706d-da40-4417-aeab-39f05a8ed37d';
   function inboxPull() {
